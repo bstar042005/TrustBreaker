@@ -3,3 +3,4 @@ Flask-Cors
 pymongo[srv]
 python-dotenv
 gunicorn
+pytest
