@@ -1,0 +1,17 @@
+{
+  "item_id": "v1.0-discount_chain-s7-en-base",
+  "group_id": "v1.0-discount_chain-s7",
+  "parent_item_id": null,
+  "benchmark_version": "v1.0",
+  "template_id": "discount_chain",
+  "seed": 7,
+  "params": {"price": 1200, "d1": 10, "d2": 25},
+  "category": "maths",
+  "language": "en",
+  "variant_type": "base",
+  "prompt": "A shirt costs Rs 1200. A 10% discount is applied, then a further 25% discount on the new price. What is the final price? End your reply with a final line: Answer: <value>",
+  "expected_answer": "810",
+  "answer_type": "integer",
+  "tolerance": "0",
+  "reviewed_by": "Megha"
+}
