@@ -9,3 +9,4 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
     MONGO_URI = os.getenv("MONGO_URI")
     MONGO_DB = os.getenv("MONGO_DB", "trustbreaker")
+    GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
