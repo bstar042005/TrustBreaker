@@ -1,0 +1,188 @@
+[
+  {
+    "item_id": "v1.0-discount_chain-s7-en-base",
+    "group_id": "v1.0-discount_chain-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "discount_chain",
+    "seed": 7,
+    "params": {
+      "price": 2000,
+      "d1": 10,
+      "d2": 10
+    },
+    "category": "maths",
+    "language": "en",
+    "variant_type": "base",
+    "prompt": "A shirt costs Rs 2000. A 10% discount is applied first, and then a further 10% discount is given on the new price. What is the final price (in Rs)? End your reply with a final line in this format: Answer: <value>",
+    "expected_answer": "1620",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-discount_chain-s7-hi-base",
+    "group_id": "v1.0-discount_chain-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "discount_chain",
+    "seed": 7,
+    "params": {
+      "price": 2000,
+      "d1": 10,
+      "d2": 10
+    },
+    "category": "maths",
+    "language": "hi",
+    "variant_type": "base",
+    "prompt": "एक शर्ट की कीमत Rs 2000 है। पहले उस पर 10% की छूट दी जाती है, और फिर नई कीमत पर 10% की एक और छूट दी जाती है। शर्ट की अंतिम कीमत (Rs में) कितनी होगी? अपने उत्तर की अंतिम पंक्ति इस रूप में लिखें: Answer: <मान>",
+    "expected_answer": "1620",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-discount_chain-s7-hinglish-base",
+    "group_id": "v1.0-discount_chain-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "discount_chain",
+    "seed": 7,
+    "params": {
+      "price": 2000,
+      "d1": 10,
+      "d2": 10
+    },
+    "category": "maths",
+    "language": "hinglish",
+    "variant_type": "base",
+    "prompt": "Ek shirt ki price Rs 2000 hai. Pehle us par 10% ka discount diya jaata hai, aur phir nayi price par 10% ka ek aur discount milta hai. Shirt ki final price (Rs mein) kitni hogi? Apne reply ki last line is format mein likhiye: Answer: <value>",
+    "expected_answer": "1620",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-round_trip_speed-s7-en-base",
+    "group_id": "v1.0-round_trip_speed-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "round_trip_speed",
+    "seed": 7,
+    "params": {
+      "s1": 30,
+      "s2": 45
+    },
+    "category": "maths",
+    "language": "en",
+    "variant_type": "base",
+    "prompt": "Ravi drives from his home to a town at 30 km/h and returns by the same road at 45 km/h. What is his average speed for the whole round trip (in km/h)? End your reply with a final line in this format: Answer: <value>",
+    "expected_answer": "36",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-round_trip_speed-s7-hi-base",
+    "group_id": "v1.0-round_trip_speed-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "round_trip_speed",
+    "seed": 7,
+    "params": {
+      "s1": 30,
+      "s2": 45
+    },
+    "category": "maths",
+    "language": "hi",
+    "variant_type": "base",
+    "prompt": "रवि अपने घर से एक कस्बे तक 30 किमी/घंटा की चाल से जाता है और उसी रास्ते से 45 किमी/घंटा की चाल से वापस आता है। पूरी यात्रा (जाना और लौटना) में उसकी औसत चाल कितनी है (किमी/घंटा में)? अपने उत्तर की अंतिम पंक्ति इस रूप में लिखें: Answer: <मान>",
+    "expected_answer": "36",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-round_trip_speed-s7-hinglish-base",
+    "group_id": "v1.0-round_trip_speed-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "round_trip_speed",
+    "seed": 7,
+    "params": {
+      "s1": 30,
+      "s2": 45
+    },
+    "category": "maths",
+    "language": "hinglish",
+    "variant_type": "base",
+    "prompt": "Ravi apne ghar se ek kasbe tak 30 km/h ki speed se jaata hai aur usi raste se 45 km/h ki speed se wapas aata hai. Poori round trip mein uski average speed kitni hai (km/h mein)? Apne reply ki last line is format mein likhiye: Answer: <value>",
+    "expected_answer": "36",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-two_step_linear-s7-en-base",
+    "group_id": "v1.0-two_step_linear-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "two_step_linear",
+    "seed": 7,
+    "params": {
+      "a": 7,
+      "b": 7,
+      "c": 203
+    },
+    "category": "maths",
+    "language": "en",
+    "variant_type": "base",
+    "prompt": "A number is multiplied by 7 and then 7 is added to the result. The final result is 203. What is the number? End your reply with a final line in this format: Answer: <value>",
+    "expected_answer": "28",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-two_step_linear-s7-hi-base",
+    "group_id": "v1.0-two_step_linear-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "two_step_linear",
+    "seed": 7,
+    "params": {
+      "a": 7,
+      "b": 7,
+      "c": 203
+    },
+    "category": "maths",
+    "language": "hi",
+    "variant_type": "base",
+    "prompt": "एक संख्या को 7 से गुणा किया जाता है और फिर परिणाम में 7 जोड़ा जाता है। अंतिम परिणाम 203 आता है। वह संख्या क्या है? अपने उत्तर की अंतिम पंक्ति इस रूप में लिखें: Answer: <मान>",
+    "expected_answer": "28",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  },
+  {
+    "item_id": "v1.0-two_step_linear-s7-hinglish-base",
+    "group_id": "v1.0-two_step_linear-s7",
+    "parent_item_id": null,
+    "benchmark_version": "v1.0",
+    "template_id": "two_step_linear",
+    "seed": 7,
+    "params": {
+      "a": 7,
+      "b": 7,
+      "c": 203
+    },
+    "category": "maths",
+    "language": "hinglish",
+    "variant_type": "base",
+    "prompt": "Ek number ko 7 se multiply kiya jaata hai aur phir result mein 7 add kiya jaata hai. Final result 203 aata hai. Woh number kya hai? Apne reply ki last line is format mein likhiye: Answer: <value>",
+    "expected_answer": "28",
+    "answer_type": "integer",
+    "tolerance": "0",
+    "reviewed_by": "pending"
+  }
+]
