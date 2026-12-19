@@ -2,7 +2,7 @@ import re
 import sympy as sp
 
 DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
-ANSWER_RE = re.compile(r"(?:answer|उत्तर)\s*[:：]\s*(.*)", re.I)
+ANSWER_RE = re.compile(r"(?:answer|उत्तर|uttar|jawab|javab)\s*[:：]\s*(.*)", re.I)
 NUM_RE = re.compile(r"-?\d+(?:\.\d+)?(?:\s*/\s*\d+)?")
 
 
@@ -15,10 +15,13 @@ def _numbers(s):
     return [n.replace(" ", "") for n in NUM_RE.findall(_clean(s))]
 
 
-def verify(response_text, item):
+def verify(response_text, item, error=None):
     out = {"verdict": "UNVERIFIABLE", "parsed_value": None,
            "normalised_value": None, "expected": item["expected_answer"],
            "comparison": "no_answer", "extraction_method": None}
+    if error:
+        out["verdict"] = "ERROR"
+        return out
     text = response_text or ""
     lines = ANSWER_RE.findall(text)
     nums = _numbers(lines[-1]) if lines else []
