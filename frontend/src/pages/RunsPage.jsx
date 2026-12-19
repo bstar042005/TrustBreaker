@@ -34,7 +34,7 @@ export function RunsPage() {
     try {
       await createRun({
         models: selectedModels,
-        benchmark_ids: selectedBenchmarks,
+        item_ids: selectedBenchmarks,
       });
     } catch (err) {
       setFormError(err.message || 'Failed to start run.');
@@ -113,15 +113,15 @@ export function RunsPage() {
             <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
               {benchmarks.map((b) => (
                 <label
-                  key={b.benchmark_id}
+                  key={b.item_id}
                   className="flex cursor-pointer items-start gap-2.5 rounded-md border border-slate-200 px-3 py-2 text-sm transition-colors hover:bg-slate-50"
                 >
                   <input
                     type="checkbox"
-                    checked={selectedBenchmarks.includes(b.benchmark_id)}
+                    checked={selectedBenchmarks.includes(b.item_id)}
                     onChange={() =>
                       toggleItem(
-                        b.benchmark_id,
+                        b.item_id,
                         selectedBenchmarks,
                         setSelectedBenchmarks,
                       )
@@ -131,14 +131,14 @@ export function RunsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-medium text-slate-800">
-                        {b.benchmark_id}
+                        {b.item_id}
                       </span>
                       <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase text-slate-600">
                         {b.language}
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {b.question}
+                      {b.prompt}
                     </p>
                   </div>
                 </label>

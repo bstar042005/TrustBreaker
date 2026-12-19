@@ -89,18 +89,18 @@ export async function getRun(runId) {
   return request(`/runs/${encodeURIComponent(runId)}`);
 }
 
-export async function startRun({ models, benchmark_ids }) {
+export async function startRun({ models, item_ids }) {
   if (IS_MOCK_MODE) {
     await delay(250);
     const nextNum = mockRunsStore.length + 1;
     const runId = `run_${String(nextNum).padStart(3, '0')}`;
-    const totalExecutions = models.length * benchmark_ids.length;
+    const totalExecutions = models.length * item_ids.length;
 
     const newRun = {
       run_id: runId,
       selected_models: models,
-      benchmark_ids,
-      total_questions: benchmark_ids.length,
+      item_ids,
+      total_questions: item_ids.length,
       total_executions: totalExecutions,
       completed_executions: totalExecutions,
       run_status: 'completed',
@@ -111,21 +111,21 @@ export async function startRun({ models, benchmark_ids }) {
     };
 
     const generatedResults = [];
-    benchmark_ids.forEach((bId) => {
-      const item = MOCK_BENCHMARKS.find((b) => b.benchmark_id === bId);
+    item_ids.forEach((bId) => {
+      const item = MOCK_BENCHMARKS.find((b) => b.item_id === bId);
       models.forEach((modelId, idx) => {
         const modelInfo = MOCK_MODELS.find((m) => m.id === modelId);
         generatedResults.push({
           execution_id: `exec_${runId}_${generatedResults.length + 1}`,
           run_id: runId,
-          benchmark_id: bId,
+          item_id: bId,
           variant_id: null,
-          variation_type: 'base',
+          variant_type: 'base',
           category: item?.category || 'maths',
           language: item?.language || 'en',
           model_name: modelId,
           provider: modelInfo?.provider || 'Unknown',
-          prompt: item?.question || bId,
+          prompt: item?.prompt || bId,
           model_response: idx % 2 === 0 ? 'Simulated mock response.' : 'Incorrect mock response.',
           execution_status: 'completed',
           verifier_method: 'sympy',
@@ -149,7 +149,7 @@ export async function startRun({ models, benchmark_ids }) {
 
   return request('/runs', {
     method: 'POST',
-    body: JSON.stringify({ models, benchmark_ids }),
+    body: JSON.stringify({ models, item_ids }),
   });
 }
 
@@ -163,8 +163,8 @@ export async function getRunResults(runId, filters = {}) {
     if (filters.language) {
       results = results.filter((r) => r.language === filters.language);
     }
-    if (filters.variation_type) {
-      results = results.filter((r) => r.variation_type === filters.variation_type);
+    if (filters.variant_type) {
+      results = results.filter((r) => r.variant_type === filters.variant_type);
     }
     if (filters.outcome) {
       if (filters.outcome === 'PROVIDER_ERROR') {

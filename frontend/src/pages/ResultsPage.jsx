@@ -56,7 +56,7 @@ export function ResultsPage() {
       pass: 0,
       fail: 0,
       partial: 0,
-      unverified: 0,
+      unverifiable: 0,
       providerError: 0,
     };
     for (const r of results) {
@@ -68,8 +68,8 @@ export function ResultsPage() {
         summary.fail += 1;
       } else if (r.outcome === 'PARTIAL') {
         summary.partial += 1;
-      } else if (r.outcome === 'UNVERIFIED') {
-        summary.unverified += 1;
+      } else if (r.outcome === 'UNVERIFIABLE') {
+        summary.unverifiable += 1;
       }
     }
     return summary;
@@ -140,10 +140,10 @@ export function ResultsPage() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="text-xs font-semibold uppercase text-slate-500">
-            UNVERIFIED (Separate)
+            UNVERIFIABLE (Separate)
           </div>
           <div className="mt-1 text-2xl font-bold text-slate-800">
-            {counts.unverified}
+            {counts.unverifiable}
           </div>
         </div>
         <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
@@ -195,7 +195,7 @@ export function ResultsPage() {
           <option value="PASS">PASS</option>
           <option value="FAIL">FAIL</option>
           <option value="PARTIAL">PARTIAL</option>
-          <option value="UNVERIFIED">UNVERIFIED</option>
+          <option value="UNVERIFIABLE">UNVERIFIABLE</option>
           <option value="PROVIDER_ERROR">PROVIDER_ERROR</option>
         </select>
       </div>
@@ -229,7 +229,7 @@ export function ResultsPage() {
                   <tr key={item.execution_id} className="hover:bg-slate-50">
                     <td className="px-4 py-3.5 align-top">
                       <div className="font-mono text-xs font-semibold text-indigo-700">
-                        {item.benchmark_id}
+                        {item.item_id}
                       </div>
                       <div className="mt-1 max-w-xs text-xs text-slate-600">
                         {item.prompt}
@@ -246,7 +246,7 @@ export function ResultsPage() {
                         {item.language}
                       </span>
                       <div className="mt-1 text-slate-500">
-                        {item.variation_type}
+                        {item.variant_type}
                       </div>
                     </td>
                     <td className="px-4 py-3.5 align-top font-mono text-xs">

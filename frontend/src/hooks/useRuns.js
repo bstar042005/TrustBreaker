@@ -32,8 +32,8 @@ export function useRuns() {
   }, [refresh]);
 
   const createRun = useCallback(
-    async ({ models: selectedModels, benchmark_ids }) => {
-      const created = await startRun({ models: selectedModels, benchmark_ids });
+    async ({ models: selectedModels, item_ids }) => {
+      const created = await startRun({ models: selectedModels, item_ids });
       await refresh();
       return created;
     },
