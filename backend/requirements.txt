@@ -6,3 +6,4 @@ gunicorn
 pytest
 google-genai
 groq
+sympy

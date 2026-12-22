@@ -20,28 +20,22 @@ class FakeGroqAdapter:
 
 def test_run_one_benchmark(monkeypatch):
 
+    saved_collections = []
+
     def fake_insert_document(collection_name, document):
-        assert collection_name == "test_executions"
-        assert document["question"] == "What is 2 + 3?"
-        return "test-execution-id"
+        saved_collections.append(collection_name)
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GeminiAdapter",
-        FakeGeminiAdapter
-    )
+        if collection_name == "test_executions":
+            assert document["question"] == "What is 2 + 3?"
+            return "test-execution-id"
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GroqAdapter",
-        FakeGroqAdapter
-    )
+        if collection_name == "verifier_results":
+            assert document["outcome"] == "PASS"
+            return "verifier-test-id"
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "insert_document",
-        fake_insert_document
-    )
+    monkeypatch.setattr(benchmark_runner, "GeminiAdapter", FakeGeminiAdapter)
+    monkeypatch.setattr(benchmark_runner, "GroqAdapter", FakeGroqAdapter)
+    monkeypatch.setattr(benchmark_runner, "insert_document", fake_insert_document)
 
     runner = benchmark_runner.BenchmarkRunner()
 
@@ -58,36 +52,36 @@ def test_run_one_benchmark(monkeypatch):
     assert result["model_response"] == "5"
     assert result["model_key"] == "gemini"
     assert result["execution_id"] == "test-execution-id"
+    assert result["outcome"] == "PASS"
+    assert saved_collections == ["test_executions", "verifier_results"]
 
 
 def test_run_qwen(monkeypatch):
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GeminiAdapter",
-        FakeGeminiAdapter
-    )
-
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GroqAdapter",
-        FakeGroqAdapter
-    )
+    monkeypatch.setattr(benchmark_runner, "GeminiAdapter", FakeGeminiAdapter)
+    monkeypatch.setattr(benchmark_runner, "GroqAdapter", FakeGroqAdapter)
 
     monkeypatch.setattr(
         benchmark_runner,
         "insert_document",
-        lambda collection_name, document: "qwen-test-id"
+        lambda collection_name, document: (
+            "qwen-test-id" if collection_name == "test_executions"
+            else "verifier-test-id"
+        )
     )
 
     runner = benchmark_runner.BenchmarkRunner()
 
-    item = {"question": "What is 2 + 3?"}
+    item = {
+        "question": "What is 2 + 3?",
+        "expected_answer": "5"
+    }
 
     result = runner.run_one(item, model="qwen")
 
     assert result["model_key"] == "qwen"
     assert result["model"] == "qwen-test"
+    assert result["outcome"] == "PASS"
 
 
 def test_run_comparison(monkeypatch):
@@ -95,36 +89,29 @@ def test_run_comparison(monkeypatch):
     saved_models = []
 
     def fake_insert_document(collection_name, document):
-        saved_models.append(document["model_key"])
-        return f"{document['model_key']}-id"
+        if collection_name == "test_executions":
+            saved_models.append(document["model_key"])
+            return f"{document['model_key']}-id"
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GeminiAdapter",
-        FakeGeminiAdapter
-    )
+        return "verifier-test-id"
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GroqAdapter",
-        FakeGroqAdapter
-    )
-
-    monkeypatch.setattr(
-        benchmark_runner,
-        "insert_document",
-        fake_insert_document
-    )
+    monkeypatch.setattr(benchmark_runner, "GeminiAdapter", FakeGeminiAdapter)
+    monkeypatch.setattr(benchmark_runner, "GroqAdapter", FakeGroqAdapter)
+    monkeypatch.setattr(benchmark_runner, "insert_document", fake_insert_document)
 
     runner = benchmark_runner.BenchmarkRunner()
 
-    item = {"question": "What is 2 + 3?"}
+    item = {
+        "question": "What is 2 + 3?",
+        "expected_answer": "5"
+    }
 
     results = runner.run_comparison(item)
 
     assert "gemini" in results
     assert "qwen" in results
     assert saved_models == ["gemini", "qwen"]
+
 
 def test_provider_error_does_not_stop_comparison(monkeypatch):
 
@@ -142,8 +129,11 @@ def test_provider_error_does_not_stop_comparison(monkeypatch):
     saved_records = []
 
     def fake_insert(collection_name, document):
-        saved_records.append(document.copy())
-        return f"test-{len(saved_records)}"
+        if collection_name == "test_executions":
+            saved_records.append(document.copy())
+            return f"test-{len(saved_records)}"
+
+        return "verifier-test-id"
 
     monkeypatch.setattr(benchmark_runner, "GeminiAdapter", FailingGemini)
     monkeypatch.setattr(benchmark_runner, "GroqAdapter", WorkingQwen)
@@ -151,23 +141,26 @@ def test_provider_error_does_not_stop_comparison(monkeypatch):
 
     runner = benchmark_runner.BenchmarkRunner()
 
-    item = {"question": "What is 25 multiplied by 4?"}
+    item = {
+        "question": "What is 25 multiplied by 4?",
+        "expected_answer": "100"
+    }
 
     results = runner.run_comparison(item)
 
     assert results["gemini"]["execution_status"] == "PROVIDER_ERROR"
-    assert results["gemini"]["outcome"] is None
+    assert results["gemini"]["outcome"] == "ERROR"
 
     assert results["qwen"]["execution_status"] == "completed"
     assert results["qwen"]["model_response"] == "100"
+    assert results["qwen"]["outcome"] == "PASS"
 
     assert len(saved_records) == 2
 
 
-
 def test_run_megha_benchmark_schema(monkeypatch):
 
-    saved_document = {}
+    saved_documents = {}
 
     class FakeAdapter:
         def generate_response(self, prompt):
@@ -178,20 +171,15 @@ def test_run_megha_benchmark_schema(monkeypatch):
             }
 
     def fake_insert(collection_name, document):
-        saved_document.update(document)
-        return "schema-test-id"
+        saved_documents[collection_name] = document.copy()
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "GeminiAdapter",
-        FakeAdapter
-    )
+        if collection_name == "test_executions":
+            return "schema-test-id"
 
-    monkeypatch.setattr(
-        benchmark_runner,
-        "insert_document",
-        fake_insert
-    )
+        return "verifier-test-id"
+
+    monkeypatch.setattr(benchmark_runner, "GeminiAdapter", FakeAdapter)
+    monkeypatch.setattr(benchmark_runner, "insert_document", fake_insert)
 
     runner = benchmark_runner.BenchmarkRunner()
 
@@ -215,11 +203,18 @@ def test_run_megha_benchmark_schema(monkeypatch):
 
     result = runner.run_one(item)
 
+    execution = saved_documents["test_executions"]
+    verifier = saved_documents["verifier_results"]
+
     assert result["execution_id"] == "schema-test-id"
-    assert saved_document["prompt"] == item["prompt"]
-    assert saved_document["item_id"] == item["item_id"]
-    assert saved_document["group_id"] == item["group_id"]
-    assert saved_document["variant_type"] == "base"
-    assert saved_document["tolerance"] == "0"
-    assert saved_document["expected_answer"] == "810"
+    assert execution["prompt"] == item["prompt"]
+    assert execution["item_id"] == item["item_id"]
+    assert execution["group_id"] == item["group_id"]
+    assert execution["variant_type"] == "base"
+    assert execution["tolerance"] == "0"
+    assert execution["expected_answer"] == "810"
+    assert execution["outcome"] == "PASS"
+
+    assert verifier["outcome"] == "PASS"
+    assert verifier["verifier_method"] == "math_sympy"
     assert result["model_response"] == "810"
