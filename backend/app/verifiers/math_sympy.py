@@ -1,8 +1,10 @@
-
-import re
+﻿import re
 import sympy as sp
 
-DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
+DEVANAGARI = str.maketrans(
+    "०१२३४५६७८९",
+    "0123456789"
+)
 
 ANSWER_RE = re.compile(
     r"(?:answer|उत्तर|uttar|jawab|javab)\s*[:：]\s*(.*)",
@@ -35,7 +37,7 @@ def verify(response_text, item, error=None):
         out["verdict"] = "ERROR"
         return out
 
-    if not item.get("expected_answer"):
+    if item.get("expected_answer") is None:
         out["comparison"] = "missing_expected_answer"
         return out
 
