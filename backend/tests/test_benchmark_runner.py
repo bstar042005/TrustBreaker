@@ -162,3 +162,64 @@ def test_provider_error_does_not_stop_comparison(monkeypatch):
     assert results["qwen"]["model_response"] == "100"
 
     assert len(saved_records) == 2
+
+
+
+def test_run_megha_benchmark_schema(monkeypatch):
+
+    saved_document = {}
+
+    class FakeAdapter:
+        def generate_response(self, prompt):
+            assert "shirt costs Rs 1200" in prompt
+            return {
+                "model": "gemini-test",
+                "response": "810"
+            }
+
+    def fake_insert(collection_name, document):
+        saved_document.update(document)
+        return "schema-test-id"
+
+    monkeypatch.setattr(
+        benchmark_runner,
+        "GeminiAdapter",
+        FakeAdapter
+    )
+
+    monkeypatch.setattr(
+        benchmark_runner,
+        "insert_document",
+        fake_insert
+    )
+
+    runner = benchmark_runner.BenchmarkRunner()
+
+    item = {
+        "item_id": "v1.0-discount_chain-s7-en-base",
+        "group_id": "v1.0-discount_chain-s7",
+        "parent_item_id": None,
+        "benchmark_version": "v1.0",
+        "template_id": "discount_chain",
+        "seed": 7,
+        "params": {"price": 1200, "d1": 10, "d2": 25},
+        "category": "maths",
+        "language": "en",
+        "variant_type": "base",
+        "prompt": "A shirt costs Rs 1200. What is the final price?",
+        "expected_answer": "810",
+        "answer_type": "integer",
+        "tolerance": "0",
+        "reviewed_by": "Megha"
+    }
+
+    result = runner.run_one(item)
+
+    assert result["execution_id"] == "schema-test-id"
+    assert saved_document["prompt"] == item["prompt"]
+    assert saved_document["item_id"] == item["item_id"]
+    assert saved_document["group_id"] == item["group_id"]
+    assert saved_document["variant_type"] == "base"
+    assert saved_document["tolerance"] == "0"
+    assert saved_document["expected_answer"] == "810"
+    assert result["model_response"] == "810"
