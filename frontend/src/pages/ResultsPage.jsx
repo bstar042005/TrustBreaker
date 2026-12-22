@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
 import { getRun, getRunResults, listRuns } from '../services/api';
+import { formatRateWithCI, wilsonInterval } from '../utils/stats';
 
 export function ResultsPage() {
   const { runId: paramRunId } = useParams();
@@ -74,6 +75,11 @@ export function ResultsPage() {
     }
     return summary;
   }, [results]);
+
+  const failureRateCI = useMemo(() => {
+    const verifiedTotal = counts.pass + counts.fail + counts.partial;
+    return wilsonInterval(counts.fail, verifiedTotal);
+  }, [counts]);
 
   return (
     <div className="space-y-6">
@@ -154,6 +160,17 @@ export function ResultsPage() {
             {counts.providerError}
           </div>
         </div>
+      </div>
+
+      <div className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+        <span className="font-semibold text-slate-800">
+          Verified Failure Rate (Wilson 95% CI):
+        </span>{' '}
+        <span className="tabular-nums">{formatRateWithCI(failureRateCI)}</span>
+        <span className="ml-2 text-slate-400">
+          (Denominator = PASS + FAIL + PARTIAL; UNVERIFIABLE and PROVIDER_ERROR
+          excluded)
+        </span>
       </div>
 
       {/* Filters */}

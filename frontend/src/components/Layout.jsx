@@ -18,11 +18,11 @@ const PRIMARY_NAV = [
   { to: '/results', label: 'Results', icon: Activity },
 ];
 
-const UPCOMING_NAV = [
-  { label: 'Failure Explorer', icon: ShieldAlert },
-  { label: 'Language Consistency', icon: Languages },
-  { label: 'Verifier Accuracy', icon: FileCheck2 },
-  { label: 'Mitigation', icon: BarChart3 },
+const ANALYTICS_NAV = [
+  { to: '/languages', label: 'Language Consistency', icon: Languages, enabled: true },
+  { to: '/verifier', label: 'Verifier Accuracy', icon: FileCheck2, enabled: true },
+  { to: '/failures', label: 'Failure Explorer', icon: ShieldAlert, enabled: false },
+  { to: '/mitigation', label: 'Mitigation', icon: BarChart3, enabled: false },
 ];
 
 export function Layout() {
@@ -107,18 +107,38 @@ export function Layout() {
                 Analytics
               </div>
             )}
-            {UPCOMING_NAV.map(({ label, icon: Icon }) => (
-              <div
-                key={label}
-                title={`${label} (In development)`}
-                className={`flex cursor-not-allowed items-center rounded-md px-2.5 py-2 text-sm text-slate-400 ${
-                  sidebarOpen ? 'gap-3' : 'justify-center'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {sidebarOpen && <span className="truncate">{label}</span>}
-              </div>
-            ))}
+            {ANALYTICS_NAV.map(({ to, label, icon: Icon, enabled }) =>
+              enabled ? (
+                <NavLink
+                  key={to}
+                  to={to}
+                  title={!sidebarOpen ? label : undefined}
+                  className={({ isActive }) =>
+                    `flex items-center rounded-md px-2.5 py-2 text-sm font-medium transition-colors ${
+                      sidebarOpen ? 'gap-3' : 'justify-center'
+                    } ${
+                      isActive
+                        ? 'bg-slate-100 text-slate-900'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {sidebarOpen && <span className="truncate">{label}</span>}
+                </NavLink>
+              ) : (
+                <div
+                  key={label}
+                  title={`${label} (Planned for TB-11)`}
+                  className={`flex cursor-not-allowed items-center rounded-md px-2.5 py-2 text-sm text-slate-400 ${
+                    sidebarOpen ? 'gap-3' : 'justify-center'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {sidebarOpen && <span className="truncate">{label}</span>}
+                </div>
+              ),
+            )}
           </div>
         </nav>
       </aside>

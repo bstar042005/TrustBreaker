@@ -1,8 +1,10 @@
 import {
+  MOCK_ANALYTICS_SUMMARY,
   MOCK_BENCHMARKS,
   MOCK_MODELS,
   MOCK_RESULTS_BY_RUN,
   MOCK_RUNS,
+  MOCK_VERIFIER_EVALUATION,
 } from '../mock/mockData';
 
 const API_BASE_URL =
@@ -187,4 +189,39 @@ export async function getRunResults(runId, filters = {}) {
   );
   const qs = params.toString();
   return request(`/runs/${encodeURIComponent(runId)}/results${qs ? `?${qs}` : ''}`);
+}
+
+export async function getAnalyticsSummary(filters = {}) {
+  if (IS_MOCK_MODE) {
+    await delay();
+    let groups = [...MOCK_ANALYTICS_SUMMARY.groups];
+    if (filters.model) {
+      groups = groups.filter((g) => g.model_name === filters.model);
+    }
+    if (filters.language) {
+      groups = groups.filter((g) => g.language === filters.language);
+    }
+    if (filters.variant_type) {
+      groups = groups.filter((g) => g.variant_type === filters.variant_type);
+    }
+    return {
+      ...MOCK_ANALYTICS_SUMMARY,
+      groups,
+      is_mock: true,
+    };
+  }
+
+  const params = new URLSearchParams(
+    Object.entries(filters).filter(([, v]) => Boolean(v)),
+  );
+  const qs = params.toString();
+  return request(`/analytics/summary${qs ? `?${qs}` : ''}`);
+}
+
+export async function getVerifierEvaluation() {
+  if (IS_MOCK_MODE) {
+    await delay();
+    return { ...MOCK_VERIFIER_EVALUATION, is_mock: true };
+  }
+  return request('/verifier/evaluation');
 }
