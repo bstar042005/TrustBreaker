@@ -1,4 +1,3 @@
-
 from groq import Groq
 from config import Config
 
@@ -13,7 +12,8 @@ class GroqAdapter:
             raise ValueError("GROQ_MODEL is missing from environment variables")
 
         self.client = Groq(
-            api_key=Config.GROQ_API_KEY
+            api_key=Config.GROQ_API_KEY,
+            timeout=30.0
         )
 
         self.model_name = Config.GROQ_MODEL
@@ -26,10 +26,16 @@ class GroqAdapter:
             model=self.model_name,
             messages=[
                 {"role": "user", "content": question}
-            ]
+            ],
+            temperature=0
         )
+
+        answer = response.choices[0].message.content
+
+        if not answer:
+            raise ValueError("Groq returned an empty response")
 
         return {
             "model": self.model_name,
-            "response": response.choices[0].message.content
+            "response": answer
         }
