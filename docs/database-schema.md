@@ -3,7 +3,7 @@
 ## 1. Database
 
 - Database: MongoDB
-- Driver: PyMongo
+- Python MongoDB Driver: PyMongo
 - Database name: trustbreaker
 
 ## 2. Collections

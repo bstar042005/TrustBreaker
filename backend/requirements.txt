@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+pymongo[srv]
+python-dotenv
+gunicorn
+pytest
+google-genai
+groq
+sympy
