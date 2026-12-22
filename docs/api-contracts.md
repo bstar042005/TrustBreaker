@@ -54,7 +54,7 @@ Request:
 ```json
 {
   "models": ["gemini", "llama"],
-  "benchmark_ids": ["benchmark_001", "benchmark_002"]
+  "item_ids": ["benchmark_001", "benchmark_002"]
 }
 ```
 
@@ -104,21 +104,27 @@ Purpose: Retrieve the complete details of a specific failure.
 
 Purpose: Retrieve aggregate testing statistics.
 
-## 11. Export Results
+## 11. Verifier Evaluation
+
+**GET** `/verifier/evaluation`
+
+Purpose: Retrieve confusion matrix and precision/recall/F1 from human-labelled verifier evaluation.
+
+## 12. Export Results
 
 **POST** `/exports`
 
 Purpose: Export test results and failure records.
 
-## 12. Standard Outcome Labels
+## 13. Standard Outcome Labels
 
 - PASS
 - FAIL
 - PARTIAL
-- UNVERIFIED
+- UNVERIFIABLE
 - PROVIDER_ERROR (separate execution status, not a verifier outcome)
 
-## 13. General API Rules
+## 14. General API Rules
 
 - Use JSON for request and response bodies.
 - Return appropriate HTTP status codes.

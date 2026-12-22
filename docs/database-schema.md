@@ -3,7 +3,7 @@
 ## 1. Database
 
 - Database: MongoDB
-- ODM: Mongoose
+- Python MongoDB Driver: PyMongo
 - Database name: trustbreaker
 
 ## 2. Collections
@@ -66,7 +66,7 @@ Fields:
 - verifier_method
 - expected_answer
 - actual_answer
-- outcome (PASS / FAIL / PARTIAL / UNVERIFIED)
+- outcome (PASS / FAIL / PARTIAL / UNVERIFIABLE)
 - explanation
 - verified_at
 
