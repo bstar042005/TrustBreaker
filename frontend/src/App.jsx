@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { LanguageConsistencyPage } from './pages/LanguageConsistencyPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { RunsPage } from './pages/RunsPage';
+import { VerifierAccuracyPage } from './pages/VerifierAccuracyPage';
 
 function App() {
   return (
@@ -12,6 +14,8 @@ function App() {
           <Route path="/runs" element={<RunsPage />} />
           <Route path="/results" element={<ResultsPage />} />
           <Route path="/runs/:runId/results" element={<ResultsPage />} />
+          <Route path="/languages" element={<LanguageConsistencyPage />} />
+          <Route path="/verifier" element={<VerifierAccuracyPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
