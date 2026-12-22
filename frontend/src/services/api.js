@@ -373,3 +373,73 @@ export async function getMitigationComparison(baselineRunId, mitigatedRunId) {
     })),
   };
 }
+
+function escapeCsvCell(value) {
+  const str = value === null || value === undefined ? '' : String(value);
+  if (/[",\n\r]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function recordsToCsv(records) {
+  if (!records || records.length === 0) return '';
+  const headers = Object.keys(records[0]);
+  const lines = [
+    headers.map(escapeCsvCell).join(','),
+    ...records.map((row) =>
+      headers.map((key) => escapeCsvCell(row[key])).join(','),
+    ),
+  ];
+  return lines.join('\r\n');
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export async function exportReport({ format = 'csv', scope = 'results', run_id }) {
+  const safeFormat = format === 'json' ? 'json' : 'csv';
+  const safeScope = scope === 'failures' ? 'failures' : 'results';
+  const filename = `trustbreaker_${safeScope}_${run_id || 'all'}.${safeFormat}`;
+
+  if (IS_MOCK_MODE) {
+    await delay(150);
+    const records =
+      safeScope === 'failures'
+        ? MOCK_FAILURES
+        : mockResultsStore[run_id] || [];
+    const content =
+      safeFormat === 'json'
+        ? JSON.stringify({ is_mock: true, scope: safeScope, run_id, records }, null, 2)
+        : recordsToCsv(records);
+    const mimeType =
+      safeFormat === 'json' ? 'application/json' : 'text/csv;charset=utf-8;';
+    triggerDownload(new Blob([content], { type: mimeType }), filename);
+    return { filename, count: records.length, is_mock: true };
+  }
+
+  const response = await fetch(`${API_BASE_URL}/exports`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ format: safeFormat, scope: safeScope, run_id }),
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => null);
+    throw new Error(
+      errData?.error?.message || `Export failed with status ${response.status}`,
+    );
+  }
+
+  const blob = await response.blob();
+  triggerDownload(blob, filename);
+  return { filename, is_mock: false };
+}

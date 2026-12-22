@@ -1,8 +1,13 @@
-import { Eye, RotateCcw, X } from 'lucide-react';
+import { Download, Eye, RotateCcw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
-import { getFailureDetail, listFailures, replayRun } from '../services/api';
+import {
+  exportReport,
+  getFailureDetail,
+  listFailures,
+  replayRun,
+} from '../services/api';
 
 export function FailureExplorerPage() {
   const [failures, setFailures] = useState([]);
@@ -19,6 +24,7 @@ export function FailureExplorerPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [replayNotice, setReplayNotice] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -84,16 +90,50 @@ export function FailureExplorerPage() {
     }
   };
 
+  const handleExport = async (format) => {
+    setExporting(true);
+    setError(null);
+    try {
+      await exportReport({ format, scope: 'failures' });
+    } catch (err) {
+      setError(err.message || 'Export failed.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Failure Explorer
-        </h1>
-        <p className="mt-0.5 text-sm text-slate-500">
-          Inspect reproducible failure evidence and replay executions as new
-          linked runs without overwriting original records.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+            Failure Explorer
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Inspect reproducible failure evidence and replay executions as new
+            linked runs without overwriting original records.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleExport('csv')}
+            disabled={exporting}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExport('json')}
+            disabled={exporting}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export JSON
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
