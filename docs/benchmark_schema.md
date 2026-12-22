@@ -28,6 +28,13 @@ Each benchmark item is stored as a JSON object with the following fields:
 - **Base Item**: The canonical English item (`language: "en"`, `variant_type: "base"`) MUST have `parent_item_id: null`.
 - **Variants**: Every non-base item MUST set `parent_item_id` to the `item_id` of its corresponding base English item (`<benchmark_version>-<template_id>-s<seed>-en-base`), and must preserve `benchmark_version`, `template_id`, `seed`, `params`, `expected_answer`, `answer_type`, and `tolerance` unless a variant explicitly defines otherwise.
 
+### Variant Conventions (Flip-Rate Grouping)
+
+- **Base items** use `group_id = v1.0-<template>-s<seed>`.
+- **Paraphrase and distractor items** use that stem plus `-paraphrase` or `-distractor` (`v1.0-<template>-s<seed>-paraphrase`, `v1.0-<template>-s<seed>-distractor`), so each variant type is its own group for flip-rate computation.
+- **Changed-numbers items** use a new seed (`seed + 1000` or the next seed that produces different `params`) and their own group (`v1.0-<template>-s<seed2>-changed_numbers`), with `parent_item_id` still pointing to the original English base item.
+- **`item_id`** follows `<stem>-<lang>-<variant>`.
+
 ## 3. Verifier Input / Output Format
 
 ### Input
