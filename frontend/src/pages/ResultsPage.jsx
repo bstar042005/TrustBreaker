@@ -1,7 +1,8 @@
+import { Download } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
-import { getRun, getRunResults, listRuns } from '../services/api';
+import { exportReport, getRun, getRunResults, listRuns } from '../services/api';
 import { formatRateWithCI, wilsonInterval } from '../utils/stats';
 
 export function ResultsPage() {
@@ -17,6 +18,7 @@ export function ResultsPage() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     listRuns()
@@ -51,6 +53,43 @@ export function ResultsPage() {
       .catch((err) => setError(err.message || 'Failed to load results.'))
       .finally(() => setLoading(false));
   }, [selectedRunId, filters]);
+
+  // Poll every 3s while run_status is started or running (docs/api-examples.md)
+  useEffect(() => {
+    if (
+      !selectedRunId ||
+      (runInfo?.run_status !== 'started' && runInfo?.run_status !== 'running')
+    ) {
+      return undefined;
+    }
+
+    const timer = setInterval(() => {
+      Promise.all([
+        getRun(selectedRunId),
+        getRunResults(selectedRunId, filters),
+      ])
+        .then(([runData, resultsData]) => {
+          setRunInfo(runData);
+          setResults(resultsData.results || []);
+        })
+        .catch(() => {});
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [selectedRunId, runInfo?.run_status, filters]);
+
+  const handleExport = async (format) => {
+    if (!selectedRunId) return;
+    setExporting(true);
+    setError(null);
+    try {
+      await exportReport({ format, scope: 'results', run_id: selectedRunId });
+    } catch (err) {
+      setError(err.message || 'Export failed.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const counts = useMemo(() => {
     const summary = {
@@ -99,7 +138,7 @@ export function ResultsPage() {
           </h1>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="text-sm font-medium text-slate-700">
             Run:
             <select
@@ -115,6 +154,24 @@ export function ResultsPage() {
             </select>
           </label>
           {runInfo && <StatusBadge label={runInfo.run_status} />}
+          <button
+            type="button"
+            onClick={() => handleExport('csv')}
+            disabled={exporting || !selectedRunId}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => handleExport('json')}
+            disabled={exporting || !selectedRunId}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export JSON
+          </button>
         </div>
       </div>
 

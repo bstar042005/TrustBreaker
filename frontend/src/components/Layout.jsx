@@ -19,10 +19,10 @@ const PRIMARY_NAV = [
 ];
 
 const ANALYTICS_NAV = [
+  { to: '/failures', label: 'Failure Explorer', icon: ShieldAlert, enabled: true },
   { to: '/languages', label: 'Language Consistency', icon: Languages, enabled: true },
   { to: '/verifier', label: 'Verifier Accuracy', icon: FileCheck2, enabled: true },
-  { to: '/failures', label: 'Failure Explorer', icon: ShieldAlert, enabled: false },
-  { to: '/mitigation', label: 'Mitigation', icon: BarChart3, enabled: false },
+  { to: '/mitigation', label: 'Mitigation', icon: BarChart3, enabled: true },
 ];
 
 export function Layout() {
