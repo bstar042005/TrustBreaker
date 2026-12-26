@@ -1,8 +1,8 @@
-
 from datetime import datetime, timezone
 
 from app.services.gemini_adapter import GeminiAdapter
 from app.services.groq_adapter import GroqAdapter
+from app.services.failure_service import FailureService
 from app.verifiers.math_sympy import verify
 from app.utils.database import insert_document
 
@@ -20,9 +20,19 @@ class BenchmarkRunner:
             "qwen": GroqAdapter
         }
 
-    def run_one(self, benchmark_item, model="gemini"):
+        self.failure_service = FailureService()
 
-        prompt = benchmark_item.get("prompt") or benchmark_item.get("question")
+    def run_one(
+        self,
+        benchmark_item,
+        model="gemini",
+        replay_of_execution_id=None
+    ):
+
+        prompt = (
+            benchmark_item.get("prompt")
+            or benchmark_item.get("question")
+        )
 
         if not prompt:
             raise ValueError("Benchmark prompt is missing")
@@ -42,6 +52,9 @@ class BenchmarkRunner:
             "seed": benchmark_item.get("seed"),
             "params": benchmark_item.get("params"),
             "variant_type": benchmark_item.get("variant_type"),
+
+            "replay_of_execution_id": replay_of_execution_id,
+            "is_replay": replay_of_execution_id is not None,
 
             "prompt": prompt,
             "question": prompt,
@@ -102,9 +115,8 @@ class BenchmarkRunner:
         )
 
         execution["execution_id"] = execution_id
-        execution.pop("_id", None)
 
-        # Step 4: Save verifier result separately
+        # Step 4: Save verifier result
         if verifier_result is not None:
             verifier_document = {
                 "execution_id": execution_id,
@@ -121,9 +133,16 @@ class BenchmarkRunner:
                 verifier_document
             )
 
+            # Step 5: Create failure record when verification fails
+            self.failure_service.create_failure(
+                execution,
+                verifier_result
+            )
+
         return execution
 
     def run_comparison(self, benchmark_item):
+
         results = {}
 
         for model in self.adapters:

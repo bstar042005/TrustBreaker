@@ -1,8 +1,10 @@
-
-import re
+﻿import re
 import sympy as sp
 
-DEVANAGARI = str.maketrans("०१२३४५६७८९", "0123456789")
+DEVANAGARI = str.maketrans(
+    "०१२३४५६७८९",
+    "0123456789"
+)
 
 ANSWER_RE = re.compile(
     r"(?:answer|उत्तर|uttar|jawab|javab)\s*[:：]\s*(.*)",
