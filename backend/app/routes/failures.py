@@ -1,6 +1,5 @@
 
 from flask import Blueprint, jsonify, request
-from bson import ObjectId
 
 from app.services.failure_service import FailureService
 
@@ -15,20 +14,23 @@ def serialize_failure(failure):
     if not failure:
         return None
 
-    failure["_id"] = str(failure["_id"])
+    serialized = dict(failure)
 
-    if isinstance(failure.get("timestamp"), object):
-        if hasattr(failure.get("timestamp"), "isoformat"):
-            failure["timestamp"] = failure["timestamp"].isoformat()
+    if "_id" in serialized:
+        serialized["_id"] = str(serialized["_id"])
 
-    return failure
+    timestamp = serialized.get("timestamp")
+    if hasattr(timestamp, "isoformat"):
+        serialized["timestamp"] = timestamp.isoformat()
+
+    return serialized
 
 
 @failures_bp.route("/api/failures", methods=["GET"])
 def get_failures():
 
     filters = {
-        "model_name": request.args.get("model"),
+        "model_key": request.args.get("model"),
         "category": request.args.get("category"),
         "outcome": request.args.get("outcome")
     }

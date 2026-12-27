@@ -1,3 +1,4 @@
+from bson import ObjectId
 from app.services import benchmark_runner
 
 
@@ -239,3 +240,18 @@ def test_run_megha_benchmark_schema(monkeypatch):
     assert verifier["outcome"] == "PASS"
     assert verifier["verifier_method"] == "math_sympy"
     assert result["model_response"] == "810"
+
+
+def test_run_one_strips_pymongo_object_id(monkeypatch):
+    def fake_insert_with_object_id(collection_name, document):
+        oid = ObjectId()
+        document["_id"] = oid
+        return str(oid)
+
+    setup_runner(monkeypatch, fake_insert_with_object_id)
+
+    runner = benchmark_runner.BenchmarkRunner()
+    result = runner.run_one({"question": "What is 2 + 3?", "expected_answer": "5"})
+
+    assert "_id" not in result
+    assert isinstance(result["execution_id"], str)

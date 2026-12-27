@@ -28,6 +28,7 @@ class FailureService:
         failure = {
             "execution_id": execution.get("execution_id"),
             "benchmark_id": execution.get("benchmark_id"),
+            "model_key": execution.get("model_key"),
             "model_name": execution.get("model"),
             "provider": execution.get("provider"),
             "benchmark_version": execution.get("benchmark_version"),
@@ -47,6 +48,7 @@ class FailureService:
             failure
         )
 
+        failure.pop("_id", None)
         failure["failure_id"] = failure_id
 
         return failure
@@ -56,7 +58,7 @@ class FailureService:
         filters = filters or {}
         query = {}
 
-        for field in ("model_name", "category", "outcome"):
+        for field in ("model_key", "model_name", "category", "outcome"):
             if filters.get(field):
                 query[field] = filters[field]
 

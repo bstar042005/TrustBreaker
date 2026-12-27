@@ -1,5 +1,5 @@
 import pytest
-from backend.verifiers.math_sympy import verify
+from backend.app.verifiers.math_sympy import verify
 
 
 def item(ans, tol="0"):
@@ -52,3 +52,21 @@ def test_missing_expected_answer(expected):
     assert res["verdict"] == "UNVERIFIABLE"
     assert res["comparison"] == "missing_expected_answer"
     assert res["parsed_value"] is None
+
+
+def test_tolerance_none_defaults_to_exact():
+    res = verify("Answer: 810", {"expected_answer": "810", "tolerance": None})
+    assert res["verdict"] == "PASS"
+    assert res["comparison"] == "exact"
+
+
+def test_negative_and_unicode_minus():
+    assert verify("Answer: −42", item("-42"))["verdict"] == "PASS"
+    assert verify("Answer: -42", item("-42"))["verdict"] == "PASS"
+
+
+def test_multiple_answer_lines_uses_last():
+    res = verify("Answer: 100\nWait, let me recheck.\nAnswer: 810", item("810"))
+    assert res["verdict"] == "PASS"
+    assert res["extraction_method"] == "answer_line"
+    assert res["parsed_value"] == "810"

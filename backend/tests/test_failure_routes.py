@@ -22,7 +22,7 @@ def test_get_all_failures(monkeypatch):
         lambda filters: sample_failures
     )
 
-    app = create_app()
+    app = create_app(init_db=False)
     client = app.test_client()
 
     response = client.get("/api/failures")
@@ -46,7 +46,7 @@ def test_filter_failures(monkeypatch):
         fake_get_failures
     )
 
-    app = create_app()
+    app = create_app(init_db=False)
     client = app.test_client()
 
     response = client.get(
@@ -54,7 +54,7 @@ def test_filter_failures(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert received_filters["model_name"] == "gemini"
+    assert received_filters["model_key"] == "gemini"
     assert received_filters["category"] == "maths"
     assert received_filters["outcome"] == "FAIL"
 
@@ -73,7 +73,7 @@ def test_get_single_failure(monkeypatch):
         lambda failure_id: failure
     )
 
-    app = create_app()
+    app = create_app(init_db=False)
     client = app.test_client()
 
     response = client.get(
@@ -92,7 +92,7 @@ def test_failure_not_found(monkeypatch):
         lambda failure_id: None
     )
 
-    app = create_app()
+    app = create_app(init_db=False)
     client = app.test_client()
 
     response = client.get(

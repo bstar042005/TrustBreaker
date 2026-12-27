@@ -21,6 +21,7 @@ def test_create_failure(monkeypatch):
     execution = {
         "execution_id": "execution-001",
         "benchmark_id": "B001",
+        "model_key": "gemini",
         "model": "gemini-test",
         "provider": "Google",
         "benchmark_version": "1.0",
@@ -43,6 +44,8 @@ def test_create_failure(monkeypatch):
 
     assert result is not None
     assert result["failure_id"] == "failure-test-001"
+    assert result["model_key"] == "gemini"
+    assert result["model_name"] == "gemini-test"
     assert result["outcome"] == "FAIL"
     assert result["model_response"] == "6"
     assert result["expected_answer"] == "5"
@@ -91,3 +94,24 @@ def test_provider_error_does_not_create_failure(monkeypatch):
     )
 
     assert result is None
+
+
+def test_get_failures_filters_by_model_key(monkeypatch):
+    captured_queries = []
+
+    def fake_find(collection_name, query=None):
+        captured_queries.append((collection_name, query))
+        return []
+
+    monkeypatch.setattr(
+        failure_service,
+        "find_documents",
+        fake_find
+    )
+
+    service = failure_service.FailureService()
+    service.get_failures({"model_key": "gemini", "category": "maths", "outcome": "FAIL"})
+
+    assert captured_queries == [
+        ("failure_records", {"model_key": "gemini", "category": "maths", "outcome": "FAIL"})
+    ]

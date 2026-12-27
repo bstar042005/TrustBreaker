@@ -1,4 +1,4 @@
-﻿import json
+import json
 import pathlib
 from backend.benchmark.templates import TEMPLATES, FORMAT
 

@@ -67,7 +67,8 @@ def verify(response_text, item, error=None):
 
     got = sp.Rational(raw)
     want = sp.Rational(item["expected_answer"])
-    tol = sp.Rational(item.get("tolerance", "0"))
+    tolerance = item.get("tolerance")
+    tol = sp.Rational(tolerance if tolerance is not None else "0")
 
     if got == want:
         out["verdict"] = "PASS"

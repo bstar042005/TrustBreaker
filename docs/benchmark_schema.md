@@ -7,8 +7,8 @@ Each benchmark item is stored as a JSON object with the following fields:
 | Field | Type | Description |
 |---|---|---|
 | `item_id` | `string` | Unique identifier formatted as `<benchmark_version>-<template_id>-s<seed>-<language>-<variant_type>`. |
-| `group_id` | `string` | Analytical grouping identifier. Base language variants share the base stem; paraphrase and distractor variants use their own variant-specific groups; changed-number variants use a new seed and group. |
-| `parent_item_id` | `string \| null` | `null` for all base-language items. Every non-base item points to its corresponding original English base item. |
+| `group_id` | `string` | Analytical comparison group identifier (`<stem>` for `base`, `<stem>-paraphrase` for `paraphrase`, `<stem>-distractor` for `distractor`, and `<stem2>-changed_numbers` for `changed_numbers`). |
+| `parent_item_id` | `string \| null` | `null` for all `base` items; for all non-base variants (`paraphrase`, `distractor`, `changed_numbers`), the `item_id` of the corresponding English `base` item (`<stem>-en-base`). |
 | `benchmark_version` | `string` | Benchmark release version (e.g. `v1.0`). |
 | `template_id` | `string` | Identifier of the problem template. |
 | `seed` | `integer` | Deterministic RNG seed used to generate `params`. |
@@ -24,20 +24,15 @@ Each benchmark item is stored as a JSON object with the following fields:
 
 ## 2. Language and Variant Linking Rules
 
-- **Base items:** English, Hindi, and Hinglish base prompts use `variant_type: "base"` and have `parent_item_id: null`. Their `group_id` is `<benchmark_version>-<template_id>-s<seed>`.
-- **Paraphrase variants:** English paraphrases point to the original English base item's `item_id` through `parent_item_id`. They use a separate group ending in `-paraphrase`.
-- **Distractor variants:** English, Hindi, and Hinglish distractor prompts point to the original English base item. They share a separate group ending in `-distractor`.
-- **Changed-number variants:** These use a different seed and parameter set, and a separate group ending in `-changed_numbers`. Their `parent_item_id` still points to the original English base item.
+Let `stem` be `<benchmark_version>-<template_id>-s<seed>` and `parent` be `<stem>-en-base`.
+
+- **Base items (`en`, `hi`, `hinglish`):** Use `variant_type: "base"`, `parent_item_id: null`, and `group_id: "<stem>"`.
+- **Paraphrase variants (`en`):** Use `variant_type: "paraphrase"`, `group_id: "<stem>-paraphrase"`, and `parent_item_id: "<parent>"`.
+- **Distractor variants (`en`, `hi`, `hinglish`):** Use `variant_type: "distractor"`, `group_id: "<stem>-distractor"`, and `parent_item_id: "<parent>"`.
+- **Changed-number variants (`en`):** Use a new seed `seed2` that produces different `params` (`stem2 = <benchmark_version>-<template_id>-s<seed2>`), `variant_type: "changed_numbers"`, `group_id: "<stem2>-changed_numbers"`, and `parent_item_id: "<parent>"`.
 - **Parent linking:** Every non-base item MUST reference an existing English base item with the same `benchmark_version` and `template_id`.
-- **Answer preservation:** Paraphrase and distractor variants preserve the original parameters and expected answer. Changed-number variants use new parameters and an expected answer generated from those parameters.
-- **Grouping purpose:** `group_id` defines the analytical comparison group; `parent_item_id` defines lineage. They are not interchangeable.
-
-### Variant Conventions (Flip-Rate Grouping)
-
-- **Base items** use `group_id = v1.0-<template>-s<seed>`.
-- **Paraphrase and distractor items** use that stem plus `-paraphrase` or `-distractor` (`v1.0-<template>-s<seed>-paraphrase`, `v1.0-<template>-s<seed>-distractor`), so each variant type is its own group for flip-rate computation.
-- **Changed-numbers items** use a new seed (`seed + 1000` or the next seed that produces different `params`) and their own group (`v1.0-<template>-s<seed2>-changed_numbers`), with `parent_item_id` still pointing to the original English base item.
-- **`item_id`** follows `<stem>-<lang>-<variant>`.
+- **Answer preservation:** Paraphrase and distractor variants preserve the original `params` and `expected_answer`. Changed-number variants use new `params` and an `expected_answer` generated from those parameters.
+- **Grouping vs. lineage:** `group_id` defines the analytical comparison group (for cross-language and flip-rate grouping); `parent_item_id` defines lineage back to the English base item. They are not interchangeable.
 
 ## 3. Verifier Input / Output Format
 

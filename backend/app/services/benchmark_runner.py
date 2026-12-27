@@ -60,7 +60,11 @@ class BenchmarkRunner:
             "question": prompt,
             "expected_answer": benchmark_item.get("expected_answer"),
             "answer_type": benchmark_item.get("answer_type"),
-            "tolerance": benchmark_item.get("tolerance", "0"),
+            "tolerance": (
+                benchmark_item.get("tolerance")
+                if benchmark_item.get("tolerance") is not None
+                else "0"
+            ),
             "reviewed_by": benchmark_item.get("reviewed_by"),
 
             "model_key": model,
@@ -114,6 +118,7 @@ class BenchmarkRunner:
             execution
         )
 
+        execution.pop("_id", None)
         execution["execution_id"] = execution_id
 
         # Step 4: Save verifier result
