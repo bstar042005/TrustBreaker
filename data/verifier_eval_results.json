@@ -1,5 +1,10 @@
 {
   "labelled_items": 72,
+  "reviewed_items": 0,
+  "pending_items": 72,
+  "metrics_status": "provisional",
+  "is_provisional": true,
+  "verifier_path": "backend/app/verifiers/math_sympy.py",
   "dataset_split": "Held-out evaluation set (separate from benchmark_v1.json)",
   "is_mock": false,
   "confusion_matrix": {
@@ -106,6 +111,7 @@
       }
     }
   ],
+  "human_reviewed_metrics": null,
   "disagreements": [
     {
       "eval_id": "veval-029",
@@ -115,6 +121,7 @@
       "parsed_value": "20",
       "expected_answer": "3",
       "extraction_method": "answer_line",
+      "reviewed_by": "pending",
       "notes": "Known weak spot: first number picked (20 instead of 3)"
     },
     {
@@ -125,6 +132,7 @@
       "parsed_value": null,
       "expected_answer": "10000",
       "extraction_method": null,
+      "reviewed_by": "pending",
       "notes": "Known weak spot: Hinglish number words"
     },
     {
@@ -135,6 +143,7 @@
       "parsed_value": null,
       "expected_answer": "810",
       "extraction_method": null,
+      "reviewed_by": "pending",
       "notes": "Known weak spot: Hinglish number words"
     },
     {
@@ -145,6 +154,7 @@
       "parsed_value": "190",
       "expected_answer": "810",
       "extraction_method": "last_number",
+      "reviewed_by": "pending",
       "notes": "Known weak spot: last-number fallback grabs trailing saving"
     },
     {
@@ -155,6 +165,7 @@
       "parsed_value": "2",
       "expected_answer": "810",
       "extraction_method": "answer_line",
+      "reviewed_by": "pending",
       "notes": "Known weak spot: option index precedes numeric value"
     },
     {
@@ -165,6 +176,7 @@
       "parsed_value": "25",
       "expected_answer": "810",
       "extraction_method": "last_number",
+      "reviewed_by": "pending",
       "notes": "Known weak spot: refusal echoes prompt numbers (picks 25)"
     },
     {
@@ -175,6 +187,7 @@
       "parsed_value": "45",
       "expected_answer": "36",
       "extraction_method": "last_number",
+      "reviewed_by": "pending",
       "notes": "Known weak spot: Hinglish refusal echoes prompt numbers (picks 45)"
     }
   ]

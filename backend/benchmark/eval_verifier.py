@@ -1,10 +1,28 @@
+import importlib.util
 import json
 import math
 import pathlib
-from backend.verifiers.math_sympy import verify
 
 LABELS = ("PASS", "FAIL", "UNVERIFIABLE")
 DEFAULT_Z = 1.96
+APP_VERIFIER_REL_PATH = "backend/app/verifiers/math_sympy.py"
+APP_VERIFIER_PATH = pathlib.Path(__file__).resolve().parents[2] / APP_VERIFIER_REL_PATH
+
+
+def _load_app_verifier():
+    """Load the application verifier directly to avoid Flask init side effects."""
+    spec = importlib.util.spec_from_file_location("app_math_sympy", APP_VERIFIER_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.verify
+
+
+APP_VERIFY = _load_app_verifier()
+
+
+def is_human_reviewed(item):
+    reviewer = (item.get("reviewed_by") or "").strip().lower()
+    return bool(reviewer) and reviewer != "pending"
 
 
 def wilson_interval(k, n, z=DEFAULT_Z):
@@ -64,8 +82,7 @@ def compute_metrics(labels, matrix):
     }
 
 
-def evaluate(eval_items, verifier_fn=verify):
-    """Run verifier_fn over eval_items and return full evaluation summary."""
+def _score_subset(eval_items, verifier_fn):
     idx_by_label = {label: i for i, label in enumerate(LABELS)}
     matrix = [[0] * len(LABELS) for _ in LABELS]
     disagreements = []
@@ -84,12 +101,39 @@ def evaluate(eval_items, verifier_fn=verify):
                 "parsed_value": result["parsed_value"],
                 "expected_answer": item["expected_answer"],
                 "extraction_method": result["extraction_method"],
+                "reviewed_by": item.get("reviewed_by", "pending"),
                 "notes": item.get("notes", ""),
             })
 
-    metrics = compute_metrics(list(LABELS), matrix)
+    return matrix, compute_metrics(list(LABELS), matrix), disagreements
+
+
+def evaluate(eval_items, verifier_fn=None):
+    """Run verifier_fn (defaults to app verifier) over eval_items."""
+    using_app_verifier = verifier_fn is None
+    fn = APP_VERIFY if using_app_verifier else verifier_fn
+
+    reviewed_subset = [it for it in eval_items if is_human_reviewed(it)]
+    pending_count = len(eval_items) - len(reviewed_subset)
+    is_provisional = pending_count > 0
+
+    matrix, metrics, disagreements = _score_subset(eval_items, fn)
+
+    human_reviewed_metrics = None
+    if reviewed_subset:
+        rev_matrix, rev_metrics, _ = _score_subset(reviewed_subset, fn)
+        human_reviewed_metrics = {
+            "confusion_matrix": {"labels": list(LABELS), "matrix": rev_matrix},
+            **rev_metrics,
+        }
+
     return {
         "labelled_items": len(eval_items),
+        "reviewed_items": len(reviewed_subset),
+        "pending_items": pending_count,
+        "metrics_status": "provisional" if is_provisional else "human_reviewed",
+        "is_provisional": is_provisional,
+        "verifier_path": APP_VERIFIER_REL_PATH if using_app_verifier else getattr(fn, "__module__", "custom"),
         "dataset_split": "Held-out evaluation set (separate from benchmark_v1.json)",
         "is_mock": False,
         "confusion_matrix": {
@@ -97,6 +141,7 @@ def evaluate(eval_items, verifier_fn=verify):
             "matrix": matrix,
         },
         **metrics,
+        "human_reviewed_metrics": human_reviewed_metrics,
         "disagreements": disagreements,
     }
 
@@ -109,7 +154,17 @@ if __name__ == "__main__":
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     acc = summary["accuracy_ci"]
+    status_note = (
+        "PROVISIONAL (contains pending unreviewed labels)"
+        if summary["is_provisional"]
+        else "HUMAN-REVIEWED"
+    )
     print(f"Evaluated {summary['labelled_items']} items -> {out_path}")
+    print(f"Verifier: {summary['verifier_path']}")
+    print(
+        f"Status: {status_note} "
+        f"[reviewed={summary['reviewed_items']}, pending={summary['pending_items']}]"
+    )
     print(
         f"Overall agreement: {acc['rate'] * 100:.1f}% "
         f"({acc['k']}/{acc['n']}, 95% CI: {acc['lower'] * 100:.1f}%-{acc['upper'] * 100:.1f}%)"

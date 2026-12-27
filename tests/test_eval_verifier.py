@@ -1,6 +1,14 @@
 import json
 import pathlib
-from backend.benchmark.eval_verifier import LABELS, compute_metrics, evaluate, wilson_interval
+from backend.benchmark.eval_verifier import (
+    APP_VERIFIER_PATH,
+    APP_VERIFIER_REL_PATH,
+    APP_VERIFY,
+    LABELS,
+    compute_metrics,
+    evaluate,
+    wilson_interval,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EVAL_SET = json.loads((ROOT / "data" / "verifier_eval_set.json").read_text(encoding="utf-8"))
@@ -61,6 +69,65 @@ def test_compute_metrics_confusion_matrix():
     assert pass_row["precision"] == 1.0
     assert abs(pass_row["recall"] - 0.8) < 1e-9
     assert abs(pass_row["f1"] - (2 * 1.0 * 0.8 / 1.8)) < 1e-9
+
+
+def test_uses_application_verifier():
+    assert APP_VERIFIER_PATH.exists()
+    assert APP_VERIFIER_REL_PATH == "backend/app/verifiers/math_sympy.py"
+    # App verifier uniquely handles missing expected_answer without raising KeyError
+    missing = APP_VERIFY("Answer: 10", {})
+    assert missing["verdict"] == "UNVERIFIABLE"
+    assert missing["comparison"] == "missing_expected_answer"
+    res = evaluate(EVAL_SET)
+    assert res["verifier_path"] == "backend/app/verifiers/math_sympy.py"
+
+
+def test_pending_labels_are_marked_provisional():
+    res = evaluate(EVAL_SET)
+    assert res["pending_items"] == len(EVAL_SET)
+    assert res["reviewed_items"] == 0
+    assert res["is_provisional"] is True
+    assert res["metrics_status"] == "provisional"
+    assert res["human_reviewed_metrics"] is None
+
+
+def test_reviewed_and_pending_records_counted_separately():
+    sample = [
+        {
+            "eval_id": "t-1",
+            "language": "en",
+            "expected_answer": "10",
+            "tolerance": "0",
+            "response_text": "Answer: 10",
+            "human_label": "PASS",
+            "reviewed_by": "Megha",
+            "notes": "",
+        },
+        {
+            "eval_id": "t-2",
+            "language": "en",
+            "expected_answer": "10",
+            "tolerance": "0",
+            "response_text": "Answer: 11",
+            "human_label": "FAIL",
+            "reviewed_by": "pending",
+            "notes": "",
+        },
+    ]
+    res = evaluate(sample)
+    assert res["labelled_items"] == 2
+    assert res["reviewed_items"] == 1
+    assert res["pending_items"] == 1
+    assert res["is_provisional"] is True
+    assert res["human_reviewed_metrics"]["total"] == 1
+    assert res["human_reviewed_metrics"]["correct"] == 1
+
+    all_reviewed = [{**sample[0]}, {**sample[1], "reviewed_by": "bstar042005"}]
+    rev_res = evaluate(all_reviewed)
+    assert rev_res["reviewed_items"] == 2
+    assert rev_res["pending_items"] == 0
+    assert rev_res["is_provisional"] is False
+    assert rev_res["metrics_status"] == "human_reviewed"
 
 
 def test_evaluate_is_reproducible_and_matches_schema():
