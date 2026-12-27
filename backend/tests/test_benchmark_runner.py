@@ -1,4 +1,4 @@
-﻿from app.services import benchmark_runner
+from app.services import benchmark_runner
 
 
 class FakeGeminiAdapter:
@@ -159,7 +159,7 @@ def test_provider_error_does_not_stop_comparison(monkeypatch):
     results = runner.run_comparison(item)
 
     assert results["gemini"]["execution_status"] == "PROVIDER_ERROR"
-    assert results["gemini"]["outcome"] == "ERROR"
+    assert results["gemini"]["outcome"] is None
 
     assert results["qwen"]["execution_status"] == "completed"
     assert results["qwen"]["model_response"] == "100"

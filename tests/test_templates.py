@@ -25,9 +25,17 @@ def test_build_is_deterministic():
 def test_languages_use_same_numbers():
     groups = {}
     for it in build():
-        groups.setdefault(it["group_id"], []).append(sorted(re.findall(r"\d+", it["prompt"])))
-    for nums in groups.values():
-        assert nums[0] == nums[1] == nums[2]
+        if it["variant_type"] in ("base", "distractor"):
+            groups.setdefault(it["group_id"], []).append(
+                (it["language"], sorted(re.findall(r"\d+", it["prompt"])))
+            )
+
+    for variants in groups.values():
+        assert len(variants) == 3
+        assert {language for language, _ in variants} == {"en", "hi", "hinglish"}
+
+        numbers = [nums for _, nums in variants]
+        assert numbers[0] == numbers[1] == numbers[2]
 
 
 def test_every_item_passes_its_own_verifier():

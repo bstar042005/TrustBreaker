@@ -44,3 +44,11 @@ def test_error_never_counts_as_fail():
     assert res["verdict"] == "ERROR"
     assert res["extraction_method"] is None
     assert res["parsed_value"] is None
+
+@pytest.mark.parametrize("expected", [None, ""])
+def test_missing_expected_answer(expected):
+    res = verify("Answer: 810", item(expected))
+
+    assert res["verdict"] == "UNVERIFIABLE"
+    assert res["comparison"] == "missing_expected_answer"
+    assert res["parsed_value"] is None

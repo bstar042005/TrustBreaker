@@ -91,7 +91,7 @@ class BenchmarkRunner:
 
         except Exception as e:
             execution["execution_status"] = "PROVIDER_ERROR"
-            execution["outcome"] = "ERROR"
+            execution["outcome"] = None
             execution["error"] = str(e)
 
         # Step 2: Verify successful model responses
