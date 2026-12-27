@@ -75,6 +75,8 @@ Returns a dictionary with the following keys:
 Evaluation runs via `backend/benchmark/eval_verifier.py` against the **application verifier** (`backend/app/verifiers/math_sympy.py`) and the held-out set in `data/verifier_eval_set.json` (72 items, separate from `data/benchmark_v1.json`).
 
 > **Provisional status:** Metrics computed while any item has `reviewed_by: "pending"` are marked `metrics_status: "provisional"` (`is_provisional: true`). `human_reviewed_metrics` reports metrics computed exclusively on records with a confirmed human reviewer.
+>
+> **Sampling note:** 7 items in `data/verifier_eval_set.json` are intentionally curated stress cases targeting known weak spots, rather than a uniform random sample of live model outputs. Quote the agreement figures with that caveat.
 
 The 7 documented disagreements in `data/verifier_eval_results.json` capture five known limitations of the current rule-based SymPy verifier:
 

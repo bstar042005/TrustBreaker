@@ -146,9 +146,14 @@ def evaluate(eval_items, verifier_fn=None):
     }
 
 
+def _fmt_pct(value):
+    return f"{value * 100:.1f}%" if value is not None else "n/a"
+
+
 if __name__ == "__main__":
-    eval_path = pathlib.Path("data/verifier_eval_set.json")
-    out_path = pathlib.Path("data/verifier_eval_results.json")
+    root = pathlib.Path(__file__).resolve().parents[2]
+    eval_path = root / "data" / "verifier_eval_set.json"
+    out_path = root / "data" / "verifier_eval_results.json"
     items = json.loads(eval_path.read_text(encoding="utf-8"))
     summary = evaluate(items)
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -166,13 +171,13 @@ if __name__ == "__main__":
         f"[reviewed={summary['reviewed_items']}, pending={summary['pending_items']}]"
     )
     print(
-        f"Overall agreement: {acc['rate'] * 100:.1f}% "
-        f"({acc['k']}/{acc['n']}, 95% CI: {acc['lower'] * 100:.1f}%-{acc['upper'] * 100:.1f}%)"
+        f"Overall agreement: {_fmt_pct(acc['rate'])} "
+        f"({acc['k']}/{acc['n']}, 95% CI: {_fmt_pct(acc['lower'])}-{_fmt_pct(acc['upper'])})"
     )
     print("Per-class metrics:")
     for row in summary["per_class"]:
         print(
             f"  {row['label']:13s} support={row['support']:2d} pred={row['predicted']:2d} "
-            f"P={row['precision'] * 100:.1f}% R={row['recall'] * 100:.1f}% F1={row['f1'] * 100:.1f}%"
+            f"P={_fmt_pct(row['precision'])} R={_fmt_pct(row['recall'])} F1={_fmt_pct(row['f1'])}"
         )
     print(f"Disagreements: {len(summary['disagreements'])}")

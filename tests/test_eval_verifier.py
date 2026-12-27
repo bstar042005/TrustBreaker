@@ -41,6 +41,11 @@ def test_eval_set_separate_from_dev_set():
     eval_ids = {it["eval_id"] for it in EVAL_SET}
     assert dev_ids.isdisjoint(eval_ids)
 
+    # Content-level separation: no eval response duplicates a dev prompt verbatim
+    dev_prompts = {it["prompt"].strip().lower() for it in DEV_SET}
+    eval_responses = {it["response_text"].strip().lower() for it in EVAL_SET if it["response_text"].strip()}
+    assert dev_prompts.isdisjoint(eval_responses)
+
 
 def test_wilson_interval_known_values():
     empty = wilson_interval(0, 0)
