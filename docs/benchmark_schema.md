@@ -32,6 +32,13 @@ Each benchmark item is stored as a JSON object with the following fields:
 - **Answer preservation:** Paraphrase and distractor variants preserve the original parameters and expected answer. Changed-number variants use new parameters and an expected answer generated from those parameters.
 - **Grouping purpose:** `group_id` defines the analytical comparison group; `parent_item_id` defines lineage. They are not interchangeable.
 
+### Variant Conventions (Flip-Rate Grouping)
+
+- **Base items** use `group_id = v1.0-<template>-s<seed>`.
+- **Paraphrase and distractor items** use that stem plus `-paraphrase` or `-distractor` (`v1.0-<template>-s<seed>-paraphrase`, `v1.0-<template>-s<seed>-distractor`), so each variant type is its own group for flip-rate computation.
+- **Changed-numbers items** use a new seed (`seed + 1000` or the next seed that produces different `params`) and their own group (`v1.0-<template>-s<seed2>-changed_numbers`), with `parent_item_id` still pointing to the original English base item.
+- **`item_id`** follows `<stem>-<lang>-<variant>`.
+
 ## 3. Verifier Input / Output Format
 
 ### Input
