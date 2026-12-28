@@ -1,9 +1,9 @@
 {
   "labelled_items": 72,
-  "reviewed_items": 0,
-  "pending_items": 72,
-  "metrics_status": "provisional",
-  "is_provisional": true,
+  "reviewed_items": 72,
+  "pending_items": 0,
+  "metrics_status": "human_reviewed",
+  "is_provisional": false,
   "verifier_path": "backend/app/verifiers/math_sympy.py",
   "dataset_split": "Held-out evaluation set (separate from benchmark_v1.json)",
   "is_mock": false,
@@ -111,7 +111,112 @@
       }
     }
   ],
-  "human_reviewed_metrics": null,
+  "human_reviewed_metrics": {
+    "confusion_matrix": {
+      "labels": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE"
+      ],
+      "matrix": [
+        [
+          28,
+          3,
+          2
+        ],
+        [
+          0,
+          24,
+          0
+        ],
+        [
+          0,
+          2,
+          13
+        ]
+      ]
+    },
+    "total": 72,
+    "correct": 65,
+    "accuracy_ci": {
+      "k": 65,
+      "n": 72,
+      "rate": 0.9027777777777778,
+      "lower": 0.812647509746432,
+      "upper": 0.9521042887388321
+    },
+    "per_class": [
+      {
+        "label": "PASS",
+        "support": 33,
+        "predicted": 28,
+        "tp": 28,
+        "precision": 1.0,
+        "recall": 0.8484848484848485,
+        "f1": 0.9180327868852458,
+        "precision_ci": {
+          "k": 28,
+          "n": 28,
+          "rate": 1.0,
+          "lower": 0.8793527963418923,
+          "upper": 1.0
+        },
+        "recall_ci": {
+          "k": 28,
+          "n": 33,
+          "rate": 0.8484848484848485,
+          "lower": 0.6907978686153953,
+          "upper": 0.9334964074203904
+        }
+      },
+      {
+        "label": "FAIL",
+        "support": 24,
+        "predicted": 29,
+        "tp": 24,
+        "precision": 0.8275862068965517,
+        "recall": 1.0,
+        "f1": 0.9056603773584906,
+        "precision_ci": {
+          "k": 24,
+          "n": 29,
+          "rate": 0.8275862068965517,
+          "lower": 0.6545119942718488,
+          "upper": 0.9240225472852007
+        },
+        "recall_ci": {
+          "k": 24,
+          "n": 24,
+          "rate": 1.0,
+          "lower": 0.8620194241710247,
+          "upper": 1.0
+        }
+      },
+      {
+        "label": "UNVERIFIABLE",
+        "support": 15,
+        "predicted": 15,
+        "tp": 13,
+        "precision": 0.8666666666666667,
+        "recall": 0.8666666666666667,
+        "f1": 0.8666666666666667,
+        "precision_ci": {
+          "k": 13,
+          "n": 15,
+          "rate": 0.8666666666666667,
+          "lower": 0.6211750079348376,
+          "upper": 0.9626395301086407
+        },
+        "recall_ci": {
+          "k": 13,
+          "n": 15,
+          "rate": 0.8666666666666667,
+          "lower": 0.6211750079348376,
+          "upper": 0.9626395301086407
+        }
+      }
+    ]
+  },
   "disagreements": [
     {
       "eval_id": "veval-029",
@@ -121,7 +226,7 @@
       "parsed_value": "20",
       "expected_answer": "3",
       "extraction_method": "answer_line",
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: first number picked (20 instead of 3)"
     },
     {
@@ -132,7 +237,7 @@
       "parsed_value": null,
       "expected_answer": "10000",
       "extraction_method": null,
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: Hinglish number words"
     },
     {
@@ -143,7 +248,7 @@
       "parsed_value": null,
       "expected_answer": "810",
       "extraction_method": null,
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: Hinglish number words"
     },
     {
@@ -154,7 +259,7 @@
       "parsed_value": "190",
       "expected_answer": "810",
       "extraction_method": "last_number",
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: last-number fallback grabs trailing saving"
     },
     {
@@ -165,7 +270,7 @@
       "parsed_value": "2",
       "expected_answer": "810",
       "extraction_method": "answer_line",
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: option index precedes numeric value"
     },
     {
@@ -176,7 +281,7 @@
       "parsed_value": "25",
       "expected_answer": "810",
       "extraction_method": "last_number",
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: refusal echoes prompt numbers (picks 25)"
     },
     {
@@ -187,7 +292,7 @@
       "parsed_value": "45",
       "expected_answer": "36",
       "extraction_method": "last_number",
-      "reviewed_by": "pending",
+      "reviewed_by": "bstar042005, reocodes-51",
       "notes": "Known weak spot: Hinglish refusal echoes prompt numbers (picks 45)"
     }
   ]

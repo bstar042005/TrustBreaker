@@ -18,7 +18,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-hi-base",
@@ -39,7 +39,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-hinglish-base",
@@ -60,7 +60,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-en-paraphrase",
@@ -81,7 +81,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-en-distractor",
@@ -102,7 +102,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-hi-distractor",
@@ -123,7 +123,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s7-hinglish-distractor",
@@ -144,7 +144,7 @@
     "expected_answer": "1620",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-discount_chain-s1007-en-changed_numbers",
@@ -165,7 +165,7 @@
     "expected_answer": "648",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-en-base",
@@ -185,7 +185,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-hi-base",
@@ -205,7 +205,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-hinglish-base",
@@ -225,7 +225,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-en-paraphrase",
@@ -245,7 +245,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-en-distractor",
@@ -265,7 +265,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-hi-distractor",
@@ -285,7 +285,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s7-hinglish-distractor",
@@ -305,7 +305,7 @@
     "expected_answer": "36",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-round_trip_speed-s1007-en-changed_numbers",
@@ -325,7 +325,7 @@
     "expected_answer": "48",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-en-base",
@@ -346,7 +346,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-hi-base",
@@ -367,7 +367,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-hinglish-base",
@@ -388,7 +388,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-en-paraphrase",
@@ -409,7 +409,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-en-distractor",
@@ -430,7 +430,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-hi-distractor",
@@ -451,7 +451,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s7-hinglish-distractor",
@@ -472,7 +472,7 @@
     "expected_answer": "28",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-two_step_linear-s1007-en-changed_numbers",
@@ -493,7 +493,7 @@
     "expected_answer": "14",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-en-base",
@@ -514,7 +514,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-hi-base",
@@ -535,7 +535,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-hinglish-base",
@@ -556,7 +556,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-en-paraphrase",
@@ -577,7 +577,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-en-distractor",
@@ -598,7 +598,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-hi-distractor",
@@ -619,7 +619,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s7-hinglish-distractor",
@@ -640,7 +640,7 @@
     "expected_answer": "15000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-simple_interest_amount-s1007-en-changed_numbers",
@@ -661,7 +661,7 @@
     "expected_answer": "6000",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-en-base",
@@ -681,7 +681,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-hi-base",
@@ -701,7 +701,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-hinglish-base",
@@ -721,7 +721,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-en-paraphrase",
@@ -741,7 +741,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-en-distractor",
@@ -761,7 +761,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-hi-distractor",
@@ -781,7 +781,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s7-hinglish-distractor",
@@ -801,7 +801,7 @@
     "expected_answer": "12",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-work_together-s1007-en-changed_numbers",
@@ -821,7 +821,7 @@
     "expected_answer": "8",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-en-base",
@@ -842,7 +842,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-hi-base",
@@ -863,7 +863,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-hinglish-base",
@@ -884,7 +884,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-en-paraphrase",
@@ -905,7 +905,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-en-distractor",
@@ -926,7 +926,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-hi-distractor",
@@ -947,7 +947,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s7-hinglish-distractor",
@@ -968,7 +968,7 @@
     "expected_answer": "80",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   },
   {
     "item_id": "v1.0-average_new_member-s1007-en-changed_numbers",
@@ -989,6 +989,6 @@
     "expected_answer": "70",
     "answer_type": "integer",
     "tolerance": "0",
-    "reviewed_by": "pending"
+    "reviewed_by": "bstar042005, reocodes-51"
   }
 ]

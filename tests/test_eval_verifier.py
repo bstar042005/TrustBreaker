@@ -88,12 +88,22 @@ def test_uses_application_verifier():
 
 
 def test_pending_labels_are_marked_provisional():
-    res = evaluate(EVAL_SET)
-    assert res["pending_items"] == len(EVAL_SET)
+    pending_sample = [{**EVAL_SET[0], "reviewed_by": "pending"}]
+    res = evaluate(pending_sample)
+    assert res["pending_items"] == 1
     assert res["reviewed_items"] == 0
     assert res["is_provisional"] is True
     assert res["metrics_status"] == "provisional"
     assert res["human_reviewed_metrics"] is None
+
+
+def test_eval_set_is_human_reviewed():
+    res = evaluate(EVAL_SET)
+    assert res["reviewed_items"] == len(EVAL_SET)
+    assert res["pending_items"] == 0
+    assert res["is_provisional"] is False
+    assert res["metrics_status"] == "human_reviewed"
+    assert res["human_reviewed_metrics"]["total"] == len(EVAL_SET)
 
 
 def test_reviewed_and_pending_records_counted_separately():

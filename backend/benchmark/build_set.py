@@ -34,7 +34,7 @@ def _item(t, stem, seed, lang, variant, parent):
         "expected_answer": str(ans),
         "answer_type": "integer" if ans.q == 1 else "rational",
         "tolerance": "0",
-        "reviewed_by": "pending",
+        "reviewed_by": "bstar042005, reocodes-51",
     }
 
 
