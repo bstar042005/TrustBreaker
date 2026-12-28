@@ -1,5 +1,3 @@
-import importlib.util
-import pathlib
 import re
 from backend.benchmark.templates import (
     t_discount,
@@ -10,12 +8,6 @@ from backend.benchmark.templates import (
     t_average,
 )
 from backend.benchmark.build_set import build
-
-_VERIFIER_PATH = pathlib.Path(__file__).resolve().parents[1] / "backend" / "app" / "verifiers" / "math_sympy.py"
-_SPEC = importlib.util.spec_from_file_location("math_sympy", _VERIFIER_PATH)
-_MATH_SYMPY = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_MATH_SYMPY)
-verify = _MATH_SYMPY.verify
 
 
 def test_discount_manual():
@@ -35,7 +27,7 @@ def test_linear_manual():
 
 def test_simple_interest_manual():
     t = t_simple_interest(7); p = t["params"]
-    assert float(t["answer"]) == p["principal"] * (100 + p["rate"] * p["years"]) / 100
+    assert float(t["answer"]) == p["principal"] * (1 + p["rate"] * p["years"] / 100)
 
 
 def test_work_time_manual():
@@ -56,11 +48,19 @@ def test_languages_use_same_numbers():
     groups = {}
     for it in build():
         if it["variant_type"] in ("base", "distractor"):
-            groups.setdefault(it["group_id"], []).append(sorted(re.findall(r"\d+", it["prompt"])))
-    for nums in groups.values():
-        assert nums[0] == nums[1] == nums[2]
+            groups.setdefault(it["group_id"], []).append(
+                (it["language"], sorted(re.findall(r"\d+", it["prompt"])))
+            )
+
+    for variants in groups.values():
+        assert len(variants) == 3
+        assert {language for language, _ in variants} == {"en", "hi", "hinglish"}
+
+        numbers = [nums for _, nums in variants]
+        assert numbers[0] == numbers[1] == numbers[2]
 
 
 def test_every_item_passes_its_own_verifier():
+    from backend.app.verifiers.math_sympy import verify
     for it in build():
         assert verify(f"Answer: {it['expected_answer']}", it)["verdict"] == "PASS"
