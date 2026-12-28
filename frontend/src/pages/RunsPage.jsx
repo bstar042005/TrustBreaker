@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '../components/StatusBadge';
 import { useRuns } from '../hooks/useRuns';
+import { IS_MOCK_MODE } from '../services/api';
 
 export function RunsPage() {
   const { runs, models, benchmarks, loading, error, refresh, createRun } =
@@ -74,7 +75,7 @@ export function RunsPage() {
             New Evaluation Run
           </h2>
           <span className="text-xs text-slate-500">
-            Simulated locally in mock mode
+            {IS_MOCK_MODE ? 'Simulated locally in mock mode' : 'Live backend execution'}
           </span>
         </div>
 
