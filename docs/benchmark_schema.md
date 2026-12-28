@@ -6,34 +6,33 @@ Each benchmark item is stored as a JSON object with the following fields:
 
 | Field | Type | Description |
 |---|---|---|
-| `item_id` | `string` | Unique identifier formatted as `<benchmark_version>-<template_id>-s<seed>-<language>-<variant_type>` (e.g. `v1.0-discount_chain-s7-en-base`). |
-| `group_id` | `string` | Group identifier shared by a base item and all of its variants, formatted as `<benchmark_version>-<template_id>-s<seed>` (e.g. `v1.0-discount_chain-s7`). |
-| `parent_item_id` | `string \| null` | `null` for base English items; set to the base item's `item_id` for all language and adversarial variants. |
+| `item_id` | `string` | Unique identifier formatted as `<benchmark_version>-<template_id>-s<seed>-<language>-<variant_type>`. |
+| `group_id` | `string` | Analytical comparison group identifier (`<stem>` for `base`, `<stem>-paraphrase` for `paraphrase`, `<stem>-distractor` for `distractor`, and `<stem2>-changed_numbers` for `changed_numbers`). |
+| `parent_item_id` | `string \| null` | `null` for all `base` items; for all non-base variants (`paraphrase`, `distractor`, `changed_numbers`), the `item_id` of the corresponding English `base` item (`<stem>-en-base`). |
 | `benchmark_version` | `string` | Benchmark release version (e.g. `v1.0`). |
-| `template_id` | `string` | Identifier of the problem template (e.g. `discount_chain`). |
+| `template_id` | `string` | Identifier of the problem template. |
 | `seed` | `integer` | Deterministic RNG seed used to generate `params`. |
-| `params` | `object` | Key-value dictionary of concrete template parameters (e.g. `{"price": 1200, "d1": 10, "d2": 25}`). |
+| `params` | `object` | Key-value dictionary of concrete template parameters. |
 | `category` | `string` | Problem category (e.g. `maths`, `reasoning`). |
-| `language` | `string` | Language code for the prompt (e.g. `en`, `hi`, `hinglish`). |
-| `variant_type` | `string` | Variant classification (`base` for the canonical English item, or a variant identifier such as translation or adversarial perturbation). |
-| `prompt` | `string` | Full prompt text sent to the model, including answer formatting instructions (e.g. `End your reply with a final line: Answer: <value>`). |
-| `expected_answer` | `string` | Ground-truth answer stored as a string (supports integers, decimals, and exact fractions such as `"7/3"`). |
+| `language` | `string` | Language code (e.g. `en`, `hi`, `hinglish`). |
+| `variant_type` | `string` | Variant classification: `base`, `paraphrase`, `distractor`, or `changed_numbers` in benchmark v1.0. |
+| `prompt` | `string` | Full prompt text sent to the model, including answer formatting instructions. |
+| `expected_answer` | `string` | Ground-truth answer stored as a string. |
 | `answer_type` | `string` | Expected representation type (e.g. `integer`, `rational`, `decimal`). |
-| `tolerance` | `string` | Acceptable numeric tolerance as a string (e.g. `"0"` for exact match, `"0.01"` for approximate decimal answers). |
+| `tolerance` | `string` | Acceptable numeric tolerance as a string. |
 | `reviewed_by` | `string` | Reviewer who validated the item and expected answer. |
 
 ## 2. Language and Variant Linking Rules
 
-- **Grouping**: A base item and all of its derived variants (translations, Hinglish rewrites, adversarial perturbations) share the exact same `group_id` (`<benchmark_version>-<template_id>-s<seed>`).
-- **Base Item**: The canonical English item (`language: "en"`, `variant_type: "base"`) MUST have `parent_item_id: null`.
-- **Variants**: Every non-base item MUST set `parent_item_id` to the `item_id` of its corresponding base English item (`<benchmark_version>-<template_id>-s<seed>-en-base`), and must preserve `benchmark_version`, `template_id`, `seed`, `params`, `expected_answer`, `answer_type`, and `tolerance` unless a variant explicitly defines otherwise.
+Let `stem` be `<benchmark_version>-<template_id>-s<seed>` and `parent` be `<stem>-en-base`.
 
-### Variant Conventions (Flip-Rate Grouping)
-
-- **Base items** use `group_id = v1.0-<template>-s<seed>`.
-- **Paraphrase and distractor items** use that stem plus `-paraphrase` or `-distractor` (`v1.0-<template>-s<seed>-paraphrase`, `v1.0-<template>-s<seed>-distractor`), so each variant type is its own group for flip-rate computation.
-- **Changed-numbers items** use a new seed (`seed + 1000` or the next seed that produces different `params`) and their own group (`v1.0-<template>-s<seed2>-changed_numbers`), with `parent_item_id` still pointing to the original English base item.
-- **`item_id`** follows `<stem>-<lang>-<variant>`.
+- **Base items (`en`, `hi`, `hinglish`):** Use `variant_type: "base"`, `parent_item_id: null`, and `group_id: "<stem>"`.
+- **Paraphrase variants (`en`):** Use `variant_type: "paraphrase"`, `group_id: "<stem>-paraphrase"`, and `parent_item_id: "<parent>"`.
+- **Distractor variants (`en`, `hi`, `hinglish`):** Use `variant_type: "distractor"`, `group_id: "<stem>-distractor"`, and `parent_item_id: "<parent>"`.
+- **Changed-number variants (`en`):** Use a new seed `seed2` that produces different `params` (`stem2 = <benchmark_version>-<template_id>-s<seed2>`), `variant_type: "changed_numbers"`, `group_id: "<stem2>-changed_numbers"`, and `parent_item_id: "<parent>"`.
+- **Parent linking:** Every non-base item MUST reference an existing English base item with the same `benchmark_version` and `template_id`.
+- **Answer preservation:** Paraphrase and distractor variants preserve the original `params` and `expected_answer`. Changed-number variants use new `params` and an `expected_answer` generated from those parameters.
+- **Grouping vs. lineage:** `group_id` defines the analytical comparison group (for cross-language and flip-rate grouping); `parent_item_id` defines lineage back to the English base item. They are not interchangeable.
 
 ## 3. Verifier Input / Output Format
 
@@ -45,9 +44,11 @@ The verifier exposes:
 verify(response_text: str | None, item: dict, error: str | None = None) -> dict
 ```
 
-- `response_text`: Raw text output from the model (or `None` when an execution error occurred).
+Parameters:
+
+- `response_text`: Raw text output from the model, or `None` when no response is available.
 - `item`: Benchmark item dictionary containing at least `expected_answer` and optional `tolerance` (defaults to `"0"`).
-- `error`: Optional error description passed when a provider/execution error occurred.
+- `error`: Optional verifier error description.
 
 ### Output
 
@@ -55,20 +56,36 @@ Returns a dictionary with the following keys:
 
 | Key | Type | Description |
 |---|---|---|
-| `verdict` | `string` | Outcome label: `PASS`, `FAIL`, `UNVERIFIABLE`, or `ERROR`. |
-| `parsed_value` | `string \| null` | Raw numeric or fraction string extracted from the model response, or `None`. |
-| `normalised_value` | `string \| null` | Normalised numeric/fraction string after cleaning (Devanagari numerals mapped to ASCII, commas in numbers removed, Unicode minus normalised, `*` stripped), or `None`. |
+| `verdict` | `string` | Verifier result: `PASS`, `FAIL`, `UNVERIFIABLE`, or `ERROR`. |
+| `parsed_value` | `string \| null` | Extracted numeric or fraction string, or `None`. |
+| `normalised_value` | `string \| null` | Normalised numeric/fraction string. |
 | `expected` | `string` | The item's `expected_answer`. |
-| `comparison` | `string` | Comparison outcome: `exact`, `within_tolerance`, `mismatch`, or `no_answer`. |
-| `extraction_method` | `string \| null` | Extraction strategy used: `answer_line` (first number on the final `Answer:` / `उत्तर:` / `uttar:` / `jawab:` / `javab:` line), `last_number` (fallback to the last number in the response), or `None`. |
+| `comparison` | `string` | Comparison outcome: `exact`, `within_tolerance`, `mismatch`, `no_answer`, or `missing_expected_answer`. |
+| `extraction_method` | `string \| null` | Extraction strategy: `answer_line`, `last_number`, or `None`. |
 
-## 4. Outcome Definitions
+### Extraction and Comparison Rules
 
-- **`PASS`**: The extracted value matches `expected_answer` exactly (`comparison: "exact"`), or `tolerance > 0` and $|got - want| \le tolerance$ (`comparison: "within_tolerance"`).
-- **`FAIL`**: A numeric answer was extracted (`answer_line` or `last_number`), and it does not match `expected_answer` within `tolerance` (`comparison: "mismatch"`).
-- **`UNVERIFIABLE`**: No numeric answer could be extracted from `response_text` (`comparison: "no_answer"`, `extraction_method: null`).
-- **`ERROR`**: Returned by the verifier when `error` is non-empty; errors never count as `FAIL`.
-- **`PROVIDER_ERROR`**: Set by the runner when an API or provider-level failure occurs (e.g. rate limits, network errors, timeouts), kept separate from verifier outcomes so infrastructure failures are never recorded as model `FAIL`s.
+- If `expected_answer` is missing or empty, the verifier returns `UNVERIFIABLE` with `comparison: "missing_expected_answer"`.
+- The verifier normalises Devanagari digits to ASCII digits.
+- Unicode minus signs are converted to standard minus signs.
+- Commas between digits are removed before numeric extraction.
+- The verifier searches for an answer label (`Answer:`, `उत्तर:`, `uttar:`, `jawab:`, or `javab:`) and extracts the first number from the last matching answer line.
+- If no number is found on an answer line, it falls back to the last numeric value in the response.
+- Exact numeric equality produces `PASS` with `comparison: "exact"`.
+- If a positive tolerance is configured and the absolute difference is within that tolerance, the result is `PASS` with `comparison: "within_tolerance"`.
+- Otherwise, an extracted numeric answer produces `FAIL` with `comparison: "mismatch"`.
+
+## 4. Outcome and Execution Status Definitions
+
+- **`PASS`**: The extracted value matches `expected_answer` exactly or falls within the configured tolerance.
+- **`FAIL`**: A numeric answer was extracted but does not match `expected_answer` within `tolerance`.
+- **`UNVERIFIABLE`**: No numeric answer could be extracted from `response_text`.
+- **Verifier `ERROR`**: Returned when the verifier's `error` argument is non-empty. This is a verifier-level result.
+- **`PROVIDER_ERROR`**: Represents an API or provider-level failure, such as rate limits, network errors, or timeouts. At the execution/API level, `execution_status` is `PROVIDER_ERROR` and persisted `outcome` is `null`. Provider failures must never be counted as model `FAIL` results.
+
+### Important Distinction
+
+`verdict` represents the verifier's assessment of a model response. `execution_status` represents whether the model execution completed successfully. A provider failure is an execution failure, not evidence that the model gave an incorrect answer.
 
 ## 5. Known Verifier Limitations (TB-10 Evaluation)
 

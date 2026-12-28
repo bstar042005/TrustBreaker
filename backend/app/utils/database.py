@@ -1,6 +1,9 @@
-
+import logging
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 from config import Config
+
+logger = logging.getLogger(__name__)
 
 client = None
 db = None
@@ -19,24 +22,35 @@ COLLECTIONS = [
 def connect_db():
     global client, db
 
+    if client is not None and db is not None:
+        return db
+
     if not Config.MONGO_URI:
         raise ValueError("MONGO_URI is missing from environment variables")
 
-    client = MongoClient(
-        Config.MONGO_URI,
-        serverSelectionTimeoutMS=5000
-    )
+    try:
+        new_client = MongoClient(
+            Config.MONGO_URI,
+            serverSelectionTimeoutMS=5000
+        )
 
-    client.admin.command("ping")
-    db = client[Config.MONGO_DB]
+        new_client.admin.command("ping")
+        new_db = new_client[Config.MONGO_DB]
 
-    for collection in COLLECTIONS:
-        if collection not in db.list_collection_names():
-            db.create_collection(collection)
+        existing_collections = set(new_db.list_collection_names())
+        for collection in COLLECTIONS:
+            if collection not in existing_collections:
+                new_db.create_collection(collection)
 
-    print("MongoDB connected successfully!")
-    print("All TrustBreaker collections initialized!")
+        client = new_client
+        db = new_db
+    except PyMongoError:
+        client = None
+        db = None
+        logger.exception("Failed to connect to MongoDB")
+        raise
 
+    logger.info("MongoDB connected and TrustBreaker collections initialized")
     return db
 
 

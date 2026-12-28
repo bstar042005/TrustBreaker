@@ -1,14 +1,7 @@
-import importlib.util
-import pathlib
 import re
 from collections import defaultdict
+from backend.app.verifiers.math_sympy import verify
 from backend.benchmark.build_set import build
-
-_VERIFIER_PATH = pathlib.Path(__file__).resolve().parents[1] / "backend" / "app" / "verifiers" / "math_sympy.py"
-_SPEC = importlib.util.spec_from_file_location("math_sympy", _VERIFIER_PATH)
-_MATH_SYMPY = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_MATH_SYMPY)
-verify = _MATH_SYMPY.verify
 
 ITEMS = build()
 BY_ID = {i["item_id"]: i for i in ITEMS}
@@ -43,7 +36,7 @@ def test_expected_answer_preserved():
             assert it["params"] == p["params"]
         if it["variant_type"] == "changed_numbers":
             assert it["params"] != p["params"]
-
+            assert it["seed"] != p["seed"]
 
 def test_language_groups_complete_and_same_numbers():
     groups = defaultdict(list)
