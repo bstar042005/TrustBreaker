@@ -82,10 +82,12 @@ def test_start_run_runner_exception_marks_failed(mock_insert, mock_find_doc, moc
     data = res.get_json()
     assert data["status"] == "failed"
     assert data["completed_executions"] == 1
+    assert "Unexpected runner crash" not in data["error"]
     update_fields = mock_update.call_args[0][2]["$set"]
     assert update_fields["run_status"] == "failed"
     assert update_fields["completed_executions"] == 1
-    assert "Unexpected runner crash" in update_fields["error"]
+    assert update_fields["error"] == "Internal server error"
+    assert "Unexpected runner crash" not in update_fields["error"]
 
 
 @patch("app.routes.api.update_document")
@@ -210,4 +212,65 @@ def test_get_verifier_evaluation():
     res = client.get("/api/verifier/evaluation")
     assert res.status_code == 200
     data = res.get_json()
-    assert "metrics" in data or "summary" in data or len(data) > 0
+    for key in ("labelled_items", "confusion_matrix", "verifier_path", "metrics_status"):
+        assert key in data
+
+
+def test_start_run_invalid_types_returns_400():
+    client = _client()
+    res_models = client.post("/api/runs", json={"models": "gemini", "item_ids": ["i1"]})
+    assert res_models.status_code == 400
+    assert "'models' must be a list" in res_models.get_json()["error"]
+
+    res_items = client.post("/api/runs", json={"models": ["gemini"], "item_ids": "i1"})
+    assert res_items.status_code == 400
+    assert "'item_ids' must be a list" in res_items.get_json()["error"]
+
+
+@patch("app.routes.api.update_document")
+@patch("app.routes.api.benchmark_runner.run_one")
+@patch("app.routes.api.find_documents")
+@patch("app.routes.api.find_document")
+@patch("app.routes.api.insert_document")
+def test_replay_run_runner_exception_hides_internal_error(
+    mock_insert, mock_find_doc, mock_find_docs, mock_run_one, mock_update
+):
+    mock_find_doc.return_value = {"run_id": "run_1", "selected_models": ["gemini"], "item_ids": ["i1"]}
+    mock_find_docs.return_value = [{"_id": "e1", "execution_id": "e1", "model_key": "gemini", "item_id": "i1"}]
+    mock_run_one.side_effect = RuntimeError("Sensitive DB connection string")
+
+    client = _client()
+    res = client.post("/api/runs/run_1/replay", json={})
+    assert res.status_code == 500
+    data = res.get_json()
+    assert data["status"] == "failed"
+    assert "Sensitive DB connection string" not in data["error"]
+    update_fields = mock_update.call_args[0][2]["$set"]
+    assert update_fields["error"] == "Internal server error"
+    assert "Sensitive DB connection string" not in update_fields["error"]
+
+
+@patch("app.routes.api.find_documents")
+def test_export_csv_with_varying_record_fields(mock_find):
+    mock_find.return_value = [
+        {"execution_id": "e1", "outcome": "PASS"},
+        {"execution_id": "e2", "outcome": "FAIL", "failure_reason": "wrong_answer"},
+    ]
+    client = _client()
+    res = client.post("/api/exports", json={"format": "csv", "scope": "results"})
+    assert res.status_code == 200
+    lines = res.data.decode("utf-8").strip().splitlines()
+    assert lines[0] == "execution_id,outcome,failure_reason"
+    assert lines[1] == "e1,PASS,"
+    assert lines[2] == "e2,FAIL,wrong_answer"
+
+
+@patch("app.routes.api.find_documents")
+@patch("app.routes.api.find_document")
+def test_replay_run_no_matching_execution_ids_returns_404(mock_find_doc, mock_find_docs):
+    mock_find_doc.return_value = {"run_id": "run_1", "selected_models": ["gemini"], "item_ids": ["i1"]}
+    mock_find_docs.return_value = [{"_id": "e1", "execution_id": "e1", "model_key": "gemini"}]
+    client = _client()
+    res = client.post("/api/runs/run_1/replay", json={"execution_ids": ["nonexistent_id"]})
+    assert res.status_code == 404
+    assert "No matching executions" in res.get_json()["error"]

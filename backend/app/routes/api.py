@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from app.utils.database import (
 
 api_bp = Blueprint("api", __name__)
 benchmark_runner = BenchmarkRunner()
+logger = logging.getLogger(__name__)
 
 SUPPORTED_MODELS = [
     {"id": "gemini", "name": "Google Gemini", "provider": "Google"},
@@ -80,10 +82,18 @@ def list_runs():
 
 @api_bp.route("/api/runs", methods=["POST"])
 def start_run():
-    body = request.get_json(silent=True) or {}
-    models = body.get("models") or []
-    item_ids = body.get("item_ids") or []
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "Request body must be a JSON object"}), 400
+    models = body.get("models")
+    item_ids = body.get("item_ids")
 
+    if models is None or item_ids is None:
+        return jsonify({"error": "Both 'models' and 'item_ids' are required"}), 400
+    if not isinstance(models, list):
+        return jsonify({"error": "'models' must be a list"}), 400
+    if not isinstance(item_ids, list):
+        return jsonify({"error": "'item_ids' must be a list"}), 400
     if not models or not item_ids:
         return jsonify({"error": "Both 'models' and 'item_ids' are required"}), 400
 
@@ -130,7 +140,8 @@ def start_run():
             for model in models:
                 benchmark_runner.run_one(item, model=model, run_id=run_id)
                 completed += 1
-    except Exception as exc:
+    except Exception:
+        logger.exception("Run '%s' failed", run_id)
         update_document(
             "test_runs",
             {"run_id": run_id},
@@ -139,12 +150,12 @@ def start_run():
                     "completed_executions": completed,
                     "run_status": "failed",
                     "completed_at": datetime.now(timezone.utc),
-                    "error": str(exc),
+                    "error": "Internal server error",
                 }
             },
         )
         return jsonify({
-            "error": f"Run '{run_id}' failed: {exc}",
+            "error": f"Run '{run_id}' failed due to an internal error",
             "run_id": run_id,
             "status": "failed",
             "completed_executions": completed,
@@ -200,7 +211,9 @@ def replay_run(run_id):
     if not source_run:
         return jsonify({"error": f"Run '{run_id}' not found"}), 404
 
-    body = request.get_json(silent=True) or {}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "Request body must be a JSON object"}), 400
     execution_ids = body.get("execution_ids")
     if execution_ids is None:
         execution_ids = []
@@ -221,6 +234,8 @@ def replay_run(run_id):
             r for r in source_results
             if str(r.get("_id")) in execution_ids or r.get("execution_id") in execution_ids
         ]
+        if not target_results:
+            return jsonify({"error": "No matching executions found for the requested 'execution_ids'"}), 404
     else:
         target_results = source_results
 
@@ -256,7 +271,8 @@ def replay_run(run_id):
                 run_id=new_run_id,
             )
             completed += 1
-    except Exception as exc:
+    except Exception:
+        logger.exception("Replay '%s' failed", new_run_id)
         update_document(
             "test_runs",
             {"run_id": new_run_id},
@@ -265,12 +281,12 @@ def replay_run(run_id):
                     "completed_executions": completed,
                     "run_status": "failed",
                     "completed_at": datetime.now(timezone.utc),
-                    "error": str(exc),
+                    "error": "Internal server error",
                 }
             },
         )
         return jsonify({
-            "error": f"Replay '{new_run_id}' failed: {exc}",
+            "error": f"Replay '{new_run_id}' failed due to an internal error",
             "run_id": new_run_id,
             "status": "failed",
             "completed_executions": completed,
@@ -372,8 +388,8 @@ def export_results():
 
     output = io.StringIO()
     if records:
-        headers = list(records[0].keys())
-        writer = csv.DictWriter(output, fieldnames=headers)
+        headers = list(dict.fromkeys(key for record in records for key in record.keys()))
+        writer = csv.DictWriter(output, fieldnames=headers, restval="")
         writer.writeheader()
         writer.writerows(records)
 
