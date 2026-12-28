@@ -19,8 +19,8 @@ import {
 } from '../utils/stats';
 
 const MODEL_COLORS = {
-  gemini: '#0f172a',
-  llama: '#6366f1',
+  gemini: '#1B274A',
+  llama: '#F38C2B',
 };
 
 export function LanguageConsistencyPage() {
@@ -94,7 +94,7 @@ export function LanguageConsistencyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-[#1B274A]">
             Language Consistency &amp; Statistics
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
@@ -190,7 +190,7 @@ export function LanguageConsistencyPage() {
                       dataKey="llamaErr"
                       width={4}
                       strokeWidth={1.5}
-                      stroke="#312e81"
+                      stroke="#9A4E0B"
                     />
                   </Bar>
                 </BarChart>

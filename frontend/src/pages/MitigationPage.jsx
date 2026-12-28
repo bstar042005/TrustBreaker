@@ -120,7 +120,7 @@ export function MitigationPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-[#1B274A]">
             Mitigation Comparison
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
@@ -237,27 +237,27 @@ export function MitigationPage() {
                   <Bar
                     dataKey="baseline"
                     name="Baseline Failure %"
-                    fill="#94a3b8"
+                    fill="#E7D7BA"
                     radius={[4, 4, 0, 0]}
                   >
                     <ErrorBar
                       dataKey="baselineErr"
                       width={4}
                       strokeWidth={1.5}
-                      stroke="#475569"
+                      stroke="#7C6A4D"
                     />
                   </Bar>
                   <Bar
                     dataKey="mitigated"
                     name="Mitigated Failure %"
-                    fill="#0f172a"
+                    fill="#1B274A"
                     radius={[4, 4, 0, 0]}
                   >
                     <ErrorBar
                       dataKey="mitigatedErr"
                       width={4}
                       strokeWidth={1.5}
-                      stroke="#1e293b"
+                      stroke="#F38C2B"
                     />
                   </Bar>
                 </BarChart>

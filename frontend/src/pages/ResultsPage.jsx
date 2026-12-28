@@ -133,7 +133,7 @@ export function ResultsPage() {
               {selectedRunId || 'Select Run'}
             </span>
           </div>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#1B274A]">
             Run Results
           </h1>
         </div>

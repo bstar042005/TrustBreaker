@@ -48,7 +48,7 @@ export function RunsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-[#1B274A]">
             Test Runs
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
@@ -68,7 +68,7 @@ export function RunsPage() {
 
       <form
         onSubmit={handleStartRun}
-        className="rounded-lg border border-slate-200 bg-white p-5"
+        className="rounded-lg border border-[#E7D7BA] bg-white p-5 shadow-xs"
       >
         <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 className="text-sm font-semibold text-slate-900">
@@ -156,7 +156,7 @@ export function RunsPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md bg-[#F38C2B] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#DC7618] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             {submitting ? 'Starting...' : 'Run Benchmark'}
@@ -170,9 +170,9 @@ export function RunsPage() {
         </div>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-slate-900">Recent Runs</h2>
+      <div className="overflow-hidden rounded-lg border border-[#E7D7BA] bg-white shadow-xs">
+        <div className="border-b border-[#E7D7BA]/70 px-5 py-3">
+          <h2 className="text-sm font-semibold text-[#1B274A]">Recent Runs</h2>
         </div>
 
         <div className="overflow-x-auto">

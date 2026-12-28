@@ -33,7 +33,7 @@ The platform helps users understand not only whether an AI model gives an incorr
 | Backend | Python, Flask |
 | Database | MongoDB |
 | AI Model 1 | Google Gemini API |
-| AI Model 2 | Groq API (Llama) |
+| AI Model 2 | Groq API (Qwen 3.8 27B) |
 | Mathematical Verification | SymPy |
 | Charts | Recharts |
 | Deployment | Vercel and Render |
@@ -95,19 +95,61 @@ npm run lint
 npm run build
 ```
 
-### 2. Environment Variables (`frontend/.env.example`)
+### 2. Backend & Benchmark (`backend/`, `data/`, `tests/`)
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+pip install -r backend/requirements.txt
+```
+
+Run the full test suite:
+
+**macOS / Linux:**
+
+```bash
+PYTHONPATH=.:backend pytest backend/tests/ tests/ -v
+```
+
+**Windows (PowerShell):**
+
+```powershell
+$env:PYTHONPATH='.;backend'
+pytest backend/tests/ tests/ -v
+```
+
+Regenerate the benchmark dataset and run the verifier evaluation:
+
+```bash
+python -m backend.benchmark.build_set
+python -m backend.benchmark.eval_verifier
+```
+
+### 3. Environment Variables (`frontend/.env.example`)
 
 - `VITE_API_BASE_URL`: Flask backend API base URL (e.g. `http://localhost:5000/api` or your Render URL)
 - `VITE_USE_MOCK`: Set to `true` for clearly labelled demonstration mock data, or `false` for live backend APIs
 
-### 3. Deployment
+### 4. Deployment
 
 - **Frontend (Vercel):** Set Root Directory to `frontend`, Build Command to `npm run build`, Output Directory to `dist`, and configure `VITE_API_BASE_URL` + `VITE_USE_MOCK=false` in Vercel Environment Variables. `frontend/vercel.json` handles SPA client-side routing.
 - **Backend (Render):** Deploy the Flask service from `backend/` with MongoDB, Gemini, and Groq environment variables configured.
 
 ## Measured Results & Screenshots
 
-*(To be populated with actual measured benchmark results, Wilson 95% confidence intervals, and live dashboard screenshots after end-to-end execution. No mock numbers are reported as real results.)*
+### Verifier Evaluation (`data/verifier_eval_results.json`, TB-10)
+
+Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py`) on the 72-item held-out evaluation set (`data/verifier_eval_set.json`, currently `reviewed_by: "pending"` — **provisional** agreement):
+
+- **Overall agreement:** **90.3%** (`65/72`, Wilson 95% CI: `81.3%–95.2%`)
+- **`PASS`:** P = `100.0%`, R = `84.8%`, F1 = `91.8%` (support 33, predicted 28)
+- **`FAIL`:** P = `82.8%`, R = `100.0%`, F1 = `90.6%` (support 24, predicted 29)
+- **`UNVERIFIABLE`:** P = `86.7%`, R = `86.7%`, F1 = `86.7%` (support 15, predicted 15)
+- **Disagreements:** 7 (see Section 5 of `docs/benchmark_schema.md` for all 5 known limitation categories)
+
+*Sampling note: 7 items in `data/verifier_eval_set.json` are curated stress cases targeting known weak spots rather than a uniform random sample of live model outputs.*
+
+*(Live model-comparison metrics and dashboard screenshots will be added after final Render/Vercel deployment.)*
 
 ## Limitations
 
