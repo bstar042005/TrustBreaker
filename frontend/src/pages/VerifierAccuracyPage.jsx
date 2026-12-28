@@ -41,7 +41,7 @@ export function VerifierAccuracyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-[#1B274A]">
             Verifier Accuracy
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
