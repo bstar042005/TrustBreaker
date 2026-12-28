@@ -86,3 +86,19 @@ Returns a dictionary with the following keys:
 ### Important Distinction
 
 `verdict` represents the verifier's assessment of a model response. `execution_status` represents whether the model execution completed successfully. A provider failure is an execution failure, not evidence that the model gave an incorrect answer.
+
+## 5. Known Verifier Limitations (TB-10 Evaluation)
+
+Evaluation runs via `backend/benchmark/eval_verifier.py` against the **application verifier** (`backend/app/verifiers/math_sympy.py`) and the held-out set in `data/verifier_eval_set.json` (72 items, separate from `data/benchmark_v1.json`).
+
+> **Provisional status:** Metrics computed while any item has `reviewed_by: "pending"` are marked `metrics_status: "provisional"` (`is_provisional: true`). `human_reviewed_metrics` reports metrics computed exclusively on records with a confirmed human reviewer.
+>
+> **Sampling note:** 7 items in `data/verifier_eval_set.json` are intentionally curated stress cases targeting known weak spots, rather than a uniform random sample of live model outputs. Quote the agreement figures with that caveat.
+
+The 7 documented disagreements in `data/verifier_eval_results.json` capture five known limitations of the current rule-based SymPy verifier:
+
+1. **Multiple numbers on the answer line** (`veval-029`): `"Answer: 20 km/h in 3 hours"` (expected `"3"`) extracts the first number (`20`) instead of the final target value.
+2. **Hinglish number words** (`veval-030`, `veval-031`): `"Answer: das hazaar"` and `"Jawab: aath sau das"` return `UNVERIFIABLE` because spelled-out Hinglish numbers are not parsed.
+3. **Option-index confusion** (`veval-033`): `"Answer: Option 2: 810"` (expected `"810"`) extracts the option index (`2`) instead of the value.
+4. **Last-number fallback errors** (`veval-032`): `"The final price is 810, saving 190."` (expected `"810"`) falls back to the trailing intermediate/secondary number (`190`).
+5. **Refusals echoing prompt numbers** (`veval-069`, `veval-070`): `"Sorry, I cannot calculate the 1200 with 10% and 25% discounts."` and `"30 aur 45 km/h wale question ka jawab mujhe nahi aata."` extract echoed prompt numbers (`25`, `45`) and return `FAIL` instead of `UNVERIFIABLE`.
