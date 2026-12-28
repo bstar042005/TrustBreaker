@@ -103,11 +103,24 @@ python -m venv .venv
 pip install -r backend/requirements.txt
 ```
 
-Run the full test suite, regenerate the benchmark dataset, and run the verifier evaluation:
+Run the full test suite:
+
+**macOS / Linux:**
 
 ```bash
-# PowerShell: $env:PYTHONPATH='backend'; pytest backend/tests/ tests/ -v
-PYTHONPATH=backend pytest backend/tests/ tests/ -v
+PYTHONPATH=.:backend pytest backend/tests/ tests/ -v
+```
+
+**Windows (PowerShell):**
+
+```powershell
+$env:PYTHONPATH='.;backend'
+pytest backend/tests/ tests/ -v
+```
+
+Regenerate the benchmark dataset and run the verifier evaluation:
+
+```bash
 python -m backend.benchmark.build_set
 python -m backend.benchmark.eval_verifier
 ```
@@ -126,7 +139,7 @@ python -m backend.benchmark.eval_verifier
 
 ### Verifier Evaluation (`data/verifier_eval_results.json`, TB-10)
 
-Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py`) on the 72-item held-out evaluation set (`data/verifier_eval_set.json`, reviewed by `bstar042005, reocodes-51`):
+Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py`) on the 72-item held-out evaluation set (`data/verifier_eval_set.json`, currently `reviewed_by: "pending"` — **provisional** agreement):
 
 - **Overall agreement:** **90.3%** (`65/72`, Wilson 95% CI: `81.3%–95.2%`)
 - **`PASS`:** P = `100.0%`, R = `84.8%`, F1 = `91.8%` (support 33, predicted 28)
