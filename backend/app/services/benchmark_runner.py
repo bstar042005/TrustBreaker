@@ -26,7 +26,8 @@ class BenchmarkRunner:
         self,
         benchmark_item,
         model="gemini",
-        replay_of_execution_id=None
+        replay_of_execution_id=None,
+        run_id=None
     ):
 
         prompt = (
@@ -55,6 +56,7 @@ class BenchmarkRunner:
 
             "replay_of_execution_id": replay_of_execution_id,
             "is_replay": replay_of_execution_id is not None,
+            "run_id": run_id,
 
             "prompt": prompt,
             "question": prompt,
