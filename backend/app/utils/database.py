@@ -88,3 +88,14 @@ def find_document(collection_name, query):
         raise ValueError("Invalid collection name")
 
     return db[collection_name].find_one(query)
+
+def update_document(collection_name, query, update):
+    if db is None:
+        raise ConnectionError("Database is not connected")
+
+    if collection_name not in COLLECTIONS:
+        raise ValueError("Invalid collection name")
+
+    result = db[collection_name].update_one(query, update)
+
+    return result.modified_count

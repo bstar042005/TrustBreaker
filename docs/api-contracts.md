@@ -32,8 +32,8 @@ Response:
       "provider": "Google"
     },
     {
-      "id": "llama",
-      "name": "Llama",
+      "id": "qwen",
+      "name": "Qwen (Groq)",
       "provider": "Groq"
     }
   ]
@@ -53,7 +53,7 @@ Purpose: Retrieve available benchmark questions.
 Request:
 ```json
 {
-  "models": ["gemini", "llama"],
+  "models": ["gemini", "qwen"],
   "item_ids": ["benchmark_001", "benchmark_002"]
 }
 ```
