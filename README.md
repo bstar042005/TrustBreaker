@@ -1,115 +1,314 @@
-
 # TrustBreaker AI
+
 ### Automated GenAI Red-Teaming & Reliability Verification Platform
 
-> Don't just trust AI. Test it. Break it. Verify it.
+> **Don't just trust AI. Test it. Break it. Verify it.**
 
-## About the Project
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-REST%20API-000000?style=flat-square&logo=flask&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![SymPy](https://img.shields.io/badge/SymPy-Deterministic%20Verifier-3B5526?style=flat-square)
+![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Backend-Render-46E3B7?style=flat-square&logo=render&logoColor=black)
 
-TrustBreaker AI is a platform designed to test the reliability of Generative AI models by identifying, verifying, and documenting their failures.
+---
 
-It evaluates real AI models using curated benchmarks, controlled adversarial prompts, and independent verification techniques.
+## Live Demo
 
-The platform helps users understand not only whether an AI model gives an incorrect answer, but also why it failed and how that failure can be reproduced.
+- **Frontend (Vercel):** [https://trust-breaker.vercel.app/runs](https://trust-breaker.vercel.app/runs)
+- **Backend (Render):** [https://trustbreaker-backend.onrender.com](https://trustbreaker-backend.onrender.com)
 
-## Core Features
+> *Live frontend-to-backend benchmark execution is currently undergoing final verification.*
 
-- AI model testing using Google Gemini and Qwen 3.8 27B (via Groq).
-- Curated mathematics and reasoning benchmarks.
-- Independent answer verification.
-- Adversarial prompt generation.
-- Model performance comparison.
-- Failure classification and evidence storage.
-- Interactive analytics dashboard.
-- Failure replay and result export.
-- Hinglish and Indian-context evaluation.
+---
 
-## Technology Stack
+## Table of Contents
 
-| Component | Technology |
+- [1. Project Overview](#1-project-overview)
+- [2. Key Features](#2-key-features)
+- [3. System Architecture](#3-system-architecture)
+- [4. Technology Stack](#4-technology-stack)
+- [5. Benchmark Dataset](#5-benchmark-dataset)
+- [6. Verification Methodology](#6-verification-methodology)
+- [7. Project Structure](#7-project-structure)
+- [8. API Documentation](#8-api-documentation)
+- [9. Installation and Local Setup](#9-installation-and-local-setup)
+- [10. Environment Variables](#10-environment-variables)
+- [11. Running Frontend and Backend](#11-running-frontend-and-backend)
+- [12. Running Tests](#12-running-tests)
+- [13. Deployment Instructions](#13-deployment-instructions)
+- [14. Evaluation Results](#14-evaluation-results)
+- [15. Screenshots](#15-screenshots)
+- [16. Limitations](#16-limitations)
+- [17. Future Improvements](#17-future-improvements)
+- [18. Contributors](#18-contributors)
+
+---
+
+## 1. Project Overview
+
+**TrustBreaker AI** is an automated Generative AI red-teaming and reliability verification platform. It evaluates large language models (LLMs) against curated mathematical and reasoning benchmarks, adversarial prompt variants, and an independent deterministic verification engine.
+
+Rather than relying on subjective or LLM-as-a-judge scoring alone, TrustBreaker AI separates **model execution** from **answer verification** and **failure classification**. Every run records structured evidence—including raw model responses, execution status, verifier verdict, and failure category—enabling reproducible debugging, side-by-side model comparison, and failure replay.
+
+### Development Status
+
+- **Backend:** Deployed on Render with both Gemini and Groq (`qwen/qwen3.8-27b`) model configurations available.
+- **Frontend:** Deployed on Vercel.
+- **Database:** Benchmark dataset seeded in MongoDB Atlas.
+- **Test Suites:** `90` backend tests passing; `12` frontend tests passing.
+- **Pending Verification:** Final live frontend-to-backend benchmark execution is still being verified.
+
+---
+
+## 2. Key Features
+
+- **Multi-Model Benchmark Execution:** Execute benchmark runs across multiple LLM providers from a unified runner.
+- **Gemini & Qwen Evaluation:** Evaluate Google Gemini API models alongside Qwen 3.8 27B (`qwen/qwen3.8-27b`) via Groq API.
+- **Curated Mathematics & Reasoning Benchmarks:** Structured problem templates with deterministic ground-truth answer keys.
+- **Multilingual & Code-Mixed Support:** Native evaluation across **English**, **Hindi**, and **Hinglish** prompts.
+- **Independent Answer Verification:** Deterministic mathematical equivalence checking powered by SymPy (`backend/app/verifiers/math_sympy.py`).
+- **Adversarial Benchmark Variants:** Automated perturbation testing using base, distractor, paraphrase, and changed-number variants.
+- **Model Comparison & Analytics Dashboard:** Interactive Recharts visualizations comparing model reliability, verdict distributions, and variant robustness.
+- **Run History & Execution Tracking:** Persistent run metadata, per-item execution logs, and latency/status tracking.
+- **Failure Classification & Exploration:** Structured categorization and filtering of model failures.
+- **Failure Replay:** Re-run individual failed executions or entire runs to verify reproducibility.
+- **CSV / Result Exports:** Export structured benchmark run results for offline analysis.
+
+---
+
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+    A[React Frontend] --> B[Flask REST API]
+    B --> C[Benchmark Runner]
+    C --> D[Gemini / Groq Model Adapters]
+    D --> E[Independent SymPy Verifier]
+    E --> F[Failure Classification]
+    F --> G[(MongoDB Atlas)]
+    G --> H[Analytics Dashboard]
+    H --> A
+```
+
+---
+
+## 4. Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Frontend | React.js |
-| Styling | Tailwind CSS |
-| Backend | Python, Flask |
-| Database | MongoDB |
-| AI Model 1 | Google Gemini API |
-| AI Model 2 | Groq API (Qwen 3.8 27B) |
-| Mathematical Verification | SymPy |
-| Charts | Recharts |
-| Deployment | Vercel and Render |
+| **Frontend** | React.js (`19.x`), Tailwind CSS (`4.x`), Recharts (`3.x`), React Router |
+| **Backend** | Python, Flask, Flask-CORS, Gunicorn |
+| **Database** | MongoDB Atlas (`pymongo[srv]`) |
+| **AI Model 1** | Google Gemini API (`google-genai`) |
+| **AI Model 2** | Qwen 3.8 27B via Groq API (`qwen/qwen3.8-27b`, `groq`) |
+| **Mathematical Verification** | SymPy |
+| **Frontend Deployment** | Vercel |
+| **Backend Deployment** | Render |
 
-## Project Architecture
+---
 
-React Frontend
-       |
-       v
-Flask REST API
-       |
-       v
-Benchmark Manager
-       |
-       v
-AI Model Adapters
-       |
-       v
-Independent Verification Engine
-       |
-       v
-Failure Classification
-       |
-       v
-MongoDB
-       |
-       v
-Analytics Dashboard
+## 5. Benchmark Dataset
 
-## Verification Outcomes
+The v1 benchmark dataset (`data/benchmark_v1.json`) is generated from curated templates (`backend/benchmark/templates.py`, `backend/benchmark/build_set.py`) and seeded into MongoDB (`backend/benchmark/seed_benchmarks.py`).
 
-- PASS: Response satisfies the answer key.
-- FAIL: Response violates the answer key or evaluation criteria.
-- PARTIAL: Response is partially correct.
-- UNVERIFIABLE: Correctness cannot be confidently established.
-- PROVIDER_ERROR: API or provider-side execution error (kept separate from verifier outcomes).
+| Dimension | Specification |
+|---|---|
+| **Total Benchmark Items** | `48` |
+| **Benchmark Templates** | `6` |
+| **Language Distribution** | `24` English, `12` Hindi, `12` Hinglish |
+| **Adversarial Variants** | `base`, `distractor`, `paraphrase`, `changed-number` |
 
-## Development Status
+---
 
-Backend REST API, MongoDB seeder, Gemini/Groq adapters, deterministic SymPy verifier, failure replay, multilingual/adversarial benchmark (`data/benchmark_v1.json`), held-out verifier evaluation (`data/verifier_eval_results.json`), and frontend dashboard are all implemented on `main` (**102 automated tests passing**: 90 Python + 12 frontend, 0 lint errors). Live deployment URLs, screenshots, and full model-comparison runs are the final submission step.
+## 6. Verification Methodology
 
-## Local Setup & Reproduction
+TrustBreaker AI strictly separates **verifier verdicts** (correctness of the extracted answer against the ground truth) from **execution statuses** (whether the model provider call succeeded).
 
-### 1. Frontend (`frontend/`)
+### Verifier Verdicts
 
-```bash
-cd frontend
-cp .env.example .env   # Set VITE_USE_MOCK=false and VITE_API_BASE_URL when connecting to live backend
-npm install
-npm run dev
+| Verdict | Meaning |
+|---|---|
+| `PASS` | Extracted response satisfies the ground-truth answer key via deterministic SymPy equivalence. |
+| `FAIL` | Extracted response violates the ground-truth answer key or evaluation criteria. |
+| `UNVERIFIABLE` | Correctness cannot be confidently established (e.g., no extractable final expression). |
+
+### Execution Statuses
+
+| Status | Meaning |
+|---|---|
+| `SUCCESS` | Model provider returned a valid response for verification. |
+| `PROVIDER_ERROR` | API, rate-limit, or provider-side execution error (excluded from model failure-rate denominators). |
+
+---
+
+## 7. Project Structure
+
+```text
+TrustBreaker/
+├── backend/
+│   ├── app/
+│   │   ├── models/          # Data models
+│   │   ├── routes/          # Flask blueprints (api.py, executions.py, failures.py, health.py)
+│   │   ├── services/        # Benchmark runner, execution, and failure services
+│   │   ├── utils/           # Shared backend utilities
+│   │   ├── verifiers/       # SymPy mathematical verifier (math_sympy.py)
+│   │   └── __init__.py      # Flask app factory
+│   ├── benchmark/           # Templates, dataset builder, seeder, and verifier evaluator
+│   ├── tests/               # Backend unit and route tests
+│   ├── config.py            # Backend configuration
+│   ├── requirements.txt     # Python dependencies
+│   └── run.py               # Backend entry point
+├── data/
+│   ├── benchmark_v1.json
+│   ├── sample_item.json
+│   ├── verifier_eval_results.json
+│   └── verifier_eval_set.json
+├── docs/
+│   ├── api-contracts.md
+│   ├── api-examples.md
+│   ├── architecture.md
+│   ├── benchmark_schema.md
+│   ├── database-schema.md
+│   └── project-structure.md
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── mock/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── package.json
+│   ├── vercel.json
+│   └── vite.config.js
+├── tests/                   # Verifier, template, and variant tests
+├── .env.example             # Root backend environment variable template
+└── README.md
 ```
 
-Run frontend tests, lint, and production build:
+---
+
+## 8. API Documentation
+
+All routes are defined across `backend/app/routes/health.py`, `backend/app/routes/api.py`, `backend/app/routes/executions.py`, and `backend/app/routes/failures.py`.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | Root service status check |
+| `GET` | `/api/health` | Backend health check |
+| `GET` | `/api/models` | List configured AI models |
+| `GET` | `/api/benchmarks` | List available benchmark items |
+| `GET` | `/api/runs` | List benchmark runs |
+| `POST` | `/api/runs` | Trigger a new benchmark run |
+| `GET` | `/api/runs/<run_id>` | Get metadata for a specific run |
+| `GET` | `/api/runs/<run_id>/results` | Get item-level results for a specific run |
+| `POST` | `/api/runs/<run_id>/replay` | Replay an existing benchmark run |
+| `POST` | `/api/executions/<execution_id>/replay` | Replay a single execution |
+| `GET` | `/api/failures` | List classified failures |
+| `GET` | `/api/failures/<failure_id>` | Get details for a specific failure |
+| `GET` | `/api/analytics/summary` | Get aggregated analytics summary |
+| `POST` | `/api/exports` | Export run results (e.g., CSV) |
+| `GET` | `/api/verifier/evaluation` | Get verifier evaluation metrics |
+
+---
+
+## 9. Installation and Local Setup
+
+### Prerequisites
+
+- Python `3.10+`
+- Node.js `18+` and `npm`
+- MongoDB Atlas connection string (or local MongoDB instance)
+- Google Gemini API key and Groq API key
+
+### 1. Clone the Repository
 
 ```bash
-cd frontend
-npm test
-npm run lint
-npm run build
+git clone https://github.com/bstar042005/TrustBreaker.git
+cd TrustBreaker
 ```
 
-### 2. Backend & Benchmark (`backend/`, `data/`, `tests/`)
+### 2. Backend Setup
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+source .venv/bin/activate
+
 pip install -r backend/requirements.txt
 ```
 
-Run the full test suite:
-
-**macOS / Linux:**
+### 3. Frontend Setup
 
 ```bash
-PYTHONPATH=.:backend pytest backend/tests/ tests/ -v
+cd frontend
+npm install
 ```
+
+---
+
+## 10. Environment Variables
+
+### Backend (`.env.example`)
+
+Create a `.env` file in `backend/` (or root, depending on your run configuration) using `.env.example` as a reference:
+
+| Variable | Description |
+|---|---|
+| `SECRET_KEY` | Flask application secret key |
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `MONGO_DB` | Target MongoDB database name (default: `trustbreaker`) |
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GROQ_API_KEY` | Groq API key |
+| `GROQ_MODEL` | Groq model identifier (e.g., `qwen/qwen3.8-27b`) |
+
+### Frontend (`frontend/.env.example`)
+
+Copy `frontend/.env.example` to `frontend/.env`:
+
+| Variable | Description |
+|---|---|
+| `VITE_API_BASE_URL` | Flask backend API base URL (e.g., `http://localhost:5000/api` or your Render URL) |
+| `VITE_USE_MOCK` | Set to `false` for live backend APIs, or `true` for demonstration mock data |
+
+---
+
+## 11. Running Frontend and Backend
+
+### Start the Backend
+
+From the repository root with the virtual environment activated:
+
+```bash
+python backend/run.py
+```
+
+### Start the Frontend
+
+```bash
+cd frontend
+npm run dev
+```
+
+### Regenerate Benchmark Dataset & Run Verifier Evaluation
+
+```bash
+python -m backend.benchmark.build_set
+python -m backend.benchmark.eval_verifier
+```
+
+---
+
+## 12. Running Tests
+
+### Backend & Benchmark Tests (`90` passed)
 
 **Windows (PowerShell):**
 
@@ -118,67 +317,92 @@ $env:PYTHONPATH='.;backend'
 pytest backend/tests/ tests/ -v
 ```
 
-Regenerate the benchmark dataset and run the verifier evaluation:
-
-```bash
-python -m backend.benchmark.build_set
-python -m backend.benchmark.eval_verifier
-```
-
-Seed MongoDB and start the Flask backend (copy `.env.example` to `.env` first):
-
 **macOS / Linux:**
 
 ```bash
-PYTHONPATH=.:backend python -m backend.benchmark.seed_benchmarks
-PYTHONPATH=.:backend python backend/run.py
+PYTHONPATH=.:backend pytest backend/tests/ tests/ -v
 ```
 
-**Windows (PowerShell):**
+### Frontend Tests, Lint & Build (`12` passed)
 
-```powershell
-$env:PYTHONPATH='.;backend'
-python -m backend.benchmark.seed_benchmarks
-python backend/run.py
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
 ```
 
-### 3. Environment Variables
+---
 
-- **Backend (`.env.example`):** `SECRET_KEY`, `MONGO_URI`, `MONGO_DB`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`
-- **Frontend (`frontend/.env.example`):**
-  - `VITE_API_BASE_URL`: Flask backend API base URL (e.g. `http://localhost:5000/api` or your Render URL)
-  - `VITE_USE_MOCK`: Set to `true` for clearly labelled demonstration mock data, or `false` for live backend APIs
+## 13. Deployment Instructions
 
-### 4. Deployment
+- **Frontend (Vercel):**
+  - Set **Root Directory** to `frontend`
+  - Set **Build Command** to `npm run build`
+  - Set **Output Directory** to `dist`
+  - Configure `VITE_API_BASE_URL` and `VITE_USE_MOCK=false` in Vercel Environment Variables
+  - `frontend/vercel.json` handles SPA client-side routing
 
-- **Frontend (Vercel):** Set Root Directory to `frontend`, Build Command to `npm run build`, Output Directory to `dist`, and configure `VITE_API_BASE_URL` + `VITE_USE_MOCK=false` in Vercel Environment Variables. `frontend/vercel.json` handles SPA client-side routing.
-- **Backend (Render):** Deploy the Flask service from `backend/` with MongoDB, Gemini, and Groq environment variables configured.
+- **Backend (Render):**
+  - Deploy the Flask service from `backend/`
+  - Configure `SECRET_KEY`, `MONGO_URI`, `MONGO_DB`, `GEMINI_API_KEY`, `GROQ_API_KEY`, and `GROQ_MODEL` in Render Environment Variables
 
-## Measured Results & Screenshots
+---
 
-### Verifier Evaluation (`data/verifier_eval_results.json`, TB-10)
+## 14. Evaluation Results
 
-Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py`) on the 72-item held-out evaluation set (`data/verifier_eval_set.json`, currently `reviewed_by: "pending"` — **provisional** agreement):
+### Verifier Evaluation (`data/verifier_eval_results.json`)
 
-- **Overall agreement:** **90.3%** (`65/72`, Wilson 95% CI: `81.3%–95.2%`)
-- **`PASS`:** P = `100.0%`, R = `84.8%`, F1 = `91.8%` (support 33, predicted 28)
-- **`FAIL`:** P = `82.8%`, R = `100.0%`, F1 = `90.6%` (support 24, predicted 29)
-- **`UNVERIFIABLE`:** P = `86.7%`, R = `86.7%`, F1 = `86.7%` (support 15, predicted 15)
-- **Disagreements:** 7 (see Section 5 of `docs/benchmark_schema.md` for all 5 known limitation categories)
+Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py`) on the 72-item held-out evaluation set (`data/verifier_eval_set.json`).
 
-*Sampling note: 7 items in `data/verifier_eval_set.json` are curated stress cases targeting known weak spots rather than a uniform random sample of live model outputs.*
+> **Provisional Note:** Results are **provisional** because `reviewed_by` is currently `"pending"`. These metrics measure **verifier agreement** with the evaluation set—not model accuracy.
 
-*(Live model-comparison metrics and dashboard screenshots will be added after final Render/Vercel deployment.)*
+- **Overall Agreement:** `90.3%` (`65/72`)
+- **Wilson 95% CI:** `81.3%–95.2%`
 
-## Limitations
+| Verdict | Precision | Recall | F1 Score | Support | Predicted |
+|---|---|---|---|---|---|
+| `PASS` | `100.0%` | `84.8%` | `91.8%` | `33` | `28` |
+| `FAIL` | `82.8%` | `100.0%` | `90.6%` | `24` | `29` |
+| `UNVERIFIABLE` | `86.7%` | `86.7%` | `86.7%` | `15` | `15` |
 
-- v1.0 deterministic verification (`SymPy`) targets exact mathematical equivalence; responses without extractable final expressions are reported separately as `UNVERIFIABLE`.
-- Provider rate limits or transient outages are tracked under `execution_status: PROVIDER_ERROR` and excluded from model failure-rate denominators.
+- **Disagreements:** `7` (documented across 5 known limitation categories in `docs/benchmark_schema.md`, Section 5).
+- **Sampling Note:** `7` items in `data/verifier_eval_set.json` are curated stress cases targeting known weak spots rather than a uniform random sample of live model outputs.
 
-## Project Goals
+---
 
-Build a reproducible GenAI evaluation platform that measures observed model performance and independently evaluates the reliability of its verification methods.
+## 15. Screenshots
 
-## Important Note
+> *Live dashboard screenshots will be added after final frontend-to-backend execution verification.*
 
-All reported performance metrics will be based on actual benchmark executions. No fabricated results will be presented.
+| View | Placeholder |
+|---|---|
+| **Analytics Dashboard** | `[Screenshot Placeholder: Model Comparison & Analytics Dashboard]` |
+| **Benchmark Run Execution** | `[Screenshot Placeholder: Multi-Model Benchmark Runner]` |
+| **Failure Explorer & Replay** | `[Screenshot Placeholder: Failure Classification & Replay View]` |
+
+---
+
+## 16. Limitations
+
+- **Deterministic Scope:** v1.0 verification (`SymPy`) targets exact mathematical equivalence; responses without extractable final expressions are classified as `UNVERIFIABLE`.
+- **Provider Errors:** Rate limits or transient provider outages are recorded under `PROVIDER_ERROR` and excluded from model failure-rate denominators.
+- **Provisional Verifier Evaluation:** The 72-item verifier evaluation set currently has `reviewed_by: "pending"`.
+- **Live E2E Verification:** Final live frontend-to-backend benchmark execution is still being verified.
+
+---
+
+## 17. Future Improvements
+
+- Complete human review (`reviewed_by`) of the 72-item verifier evaluation set.
+- Finalize live frontend-to-backend benchmark execution verification and publish live model-comparison results.
+- Expand benchmark templates and adversarial variant coverage beyond mathematics.
+- Add support for additional LLM providers and custom evaluation rubrics.
+
+---
+
+## 18. Contributors
+
+- [reocodes-51](https://github.com/reocodes-51)
+- [bstar042005](https://github.com/bstar042005)
+- [megha1807](https://github.com/megha1807)
