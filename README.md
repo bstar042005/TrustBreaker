@@ -24,29 +24,6 @@
 
 ---
 
-## Table of Contents
-
-- [1. Project Overview](#1-project-overview)
-- [2. Key Features](#2-key-features)
-- [3. System Architecture](#3-system-architecture)
-- [4. Technology Stack](#4-technology-stack)
-- [5. Benchmark Dataset](#5-benchmark-dataset)
-- [6. Verification Methodology](#6-verification-methodology)
-- [7. Project Structure](#7-project-structure)
-- [8. API Documentation](#8-api-documentation)
-- [9. Installation and Local Setup](#9-installation-and-local-setup)
-- [10. Environment Variables](#10-environment-variables)
-- [11. Running Frontend and Backend](#11-running-frontend-and-backend)
-- [12. Running Tests](#12-running-tests)
-- [13. Deployment Instructions](#13-deployment-instructions)
-- [14. Evaluation Results](#14-evaluation-results)
-- [15. Screenshots](#15-screenshots)
-- [16. Limitations](#16-limitations)
-- [17. Future Improvements](#17-future-improvements)
-- [18. Contributors](#18-contributors)
-
----
-
 ## 1. Project Overview
 
 **TrustBreaker AI** is an automated Generative AI red-teaming and reliability verification platform. It evaluates large language models (LLMs) against curated mathematical and reasoning benchmarks, adversarial prompt variants, and an independent deterministic verification engine.
@@ -434,24 +411,6 @@ Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py
 
 ### Failure Explorer
 ![Failure Explorer](docs/screenshots/failure-explorer.png)
-
----
-
-## 16. Limitations
-
-- **Deterministic Scope:** v1.0 verification (`SymPy`) targets exact mathematical equivalence; responses without extractable final expressions are classified as `UNVERIFIABLE`.
-- **Provider Errors:** Rate limits or transient provider outages are recorded under `PROVIDER_ERROR` and excluded from model failure-rate denominators.
-- **Provisional Verifier Evaluation:** The 72-item verifier evaluation set currently has `reviewed_by: "pending"`.
-- **Live E2E Verification:** Final live frontend-to-backend benchmark execution is still being verified.
-
----
-
-## 17. Future Improvements
-
-- Complete human review (`reviewed_by`) of the 72-item verifier evaluation set.
-- Finalize live frontend-to-backend benchmark execution verification and publish live model-comparison results.
-- Expand benchmark templates and adversarial variant coverage beyond mathematics.
-- Add support for additional LLM providers and custom evaluation rubrics.
 
 ---
 
