@@ -228,26 +228,34 @@ All routes are defined across `backend/app/routes/health.py`, `backend/app/route
 
 ### 1. Clone the Repository
 
-```bash
+```powershell
 git clone https://github.com/bstar042005/TrustBreaker.git
 cd TrustBreaker
 ```
 
 ### 2. Backend Setup
 
+Create and activate a Python virtual environment from the repository root, then install dependencies from `backend/requirements.txt`:
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r backend/requirements.txt
+```
+
+**macOS / Linux:**
+
 ```bash
 python -m venv .venv
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
 source .venv/bin/activate
-
 pip install -r backend/requirements.txt
 ```
 
 ### 3. Frontend Setup
 
-```bash
+```powershell
 cd frontend
 npm install
 ```
@@ -256,50 +264,90 @@ npm install
 
 ## 10. Environment Variables
 
-### Backend (`.env.example`)
+### Backend (`backend/.env`)
 
-Create a `.env` file in `backend/` (or root, depending on your run configuration) using `.env.example` as a reference:
+`backend/config.py` uses `python-dotenv` (`load_dotenv()`) to load environment variables. Copy `.env.example` to `backend/.env` and fill in your values:
 
-| Variable | Description |
-|---|---|
-| `SECRET_KEY` | Flask application secret key |
-| `MONGO_URI` | MongoDB Atlas connection string |
-| `MONGO_DB` | Target MongoDB database name (default: `trustbreaker`) |
-| `GEMINI_API_KEY` | Google Gemini API key |
-| `GROQ_API_KEY` | Groq API key |
-| `GROQ_MODEL` | Groq model identifier (e.g., `qwen/qwen3.8-27b`) |
+**Windows (PowerShell):**
 
-### Frontend (`frontend/.env.example`)
+```powershell
+Copy-Item .env.example backend\.env
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example backend/.env
+```
+
+| Variable | Default | Description |
+|---|---|---|
+| `SECRET_KEY` | `dev-secret-key` | Flask application secret key |
+| `MONGO_URI` | — | MongoDB Atlas connection string |
+| `MONGO_DB` | `trustbreaker` | Target MongoDB database name |
+| `GEMINI_API_KEY` | — | Google Gemini API key |
+| `GROQ_API_KEY` | — | Groq API key |
+| `GROQ_MODEL` | — | Groq model identifier (e.g., `qwen/qwen3.8-27b`) |
+
+### Frontend (`frontend/.env`)
 
 Copy `frontend/.env.example` to `frontend/.env`:
 
-| Variable | Description |
-|---|---|
-| `VITE_API_BASE_URL` | Flask backend API base URL (e.g., `http://localhost:5000/api` or your Render URL) |
-| `VITE_USE_MOCK` | Set to `false` for live backend APIs, or `true` for demonstration mock data |
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item frontend\.env.example frontend\.env
+```
+
+**macOS / Linux:**
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+| Variable | Local Development Value | Description |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://localhost:5000/api` | Local Flask backend API base URL (use your Render URL `https://trustbreaker-backend.onrender.com/api` only for deployed/production builds) |
+| `VITE_USE_MOCK` | `false` | Set to `false` to connect to the live local or deployed backend, or `true` for demonstration mock data |
 
 ---
 
 ## 11. Running Frontend and Backend
 
-### Start the Backend
+### Local vs. Deployed URLs
 
-From the repository root with the virtual environment activated:
+| Environment | Frontend URL | Backend URL |
+|---|---|---|
+| **Local Development** | `http://localhost:5173` | `http://localhost:5000` |
+| **Deployed (Production)** | [https://trust-breaker.vercel.app/runs](https://trust-breaker.vercel.app/runs) | [https://trustbreaker-backend.onrender.com](https://trustbreaker-backend.onrender.com) |
 
-```bash
-python backend/run.py
+### Start the Backend Locally
+
+Run from `backend/` with the virtual environment activated so `backend/.env` and `app` imports resolve cleanly:
+
+```powershell
+cd backend
+python run.py
 ```
 
-### Start the Frontend
+The Flask server starts on `http://localhost:5000`.
 
-```bash
+### Start the Frontend Locally
+
+In a separate terminal:
+
+```powershell
 cd frontend
 npm run dev
 ```
 
+The Vite dev server starts on `http://localhost:5173`.
+
 ### Regenerate Benchmark Dataset & Run Verifier Evaluation
 
-```bash
+From the repository root with the virtual environment activated:
+
+```powershell
 python -m backend.benchmark.build_set
 python -m backend.benchmark.eval_verifier
 ```
@@ -309,6 +357,8 @@ python -m backend.benchmark.eval_verifier
 ## 12. Running Tests
 
 ### Backend & Benchmark Tests (`90` passed)
+
+From the repository root with the virtual environment activated:
 
 **Windows (PowerShell):**
 
@@ -325,7 +375,7 @@ PYTHONPATH=.:backend pytest backend/tests/ tests/ -v
 
 ### Frontend Tests, Lint & Build (`12` passed)
 
-```bash
+```powershell
 cd frontend
 npm test
 npm run lint
@@ -373,13 +423,17 @@ Evaluated against the application verifier (`backend/app/verifiers/math_sympy.py
 
 ## 15. Screenshots
 
-> *Live dashboard screenshots will be added after final frontend-to-backend execution verification.*
+### Benchmark Runs Dashboard
+![Benchmark Runs Dashboard](docs/screenshots/runs-dashboard.png)
 
-| View | Placeholder |
-|---|---|
-| **Analytics Dashboard** | `[Screenshot Placeholder: Model Comparison & Analytics Dashboard]` |
-| **Benchmark Run Execution** | `[Screenshot Placeholder: Multi-Model Benchmark Runner]` |
-| **Failure Explorer & Replay** | `[Screenshot Placeholder: Failure Classification & Replay View]` |
+### Completed Benchmark Results (Gemini & Qwen)
+![Completed Benchmark Results](docs/screenshots/benchmark-results.png)
+
+### Analytics Dashboard (Verifier Accuracy)
+![Analytics Dashboard](docs/screenshots/analytics-dashboard.png)
+
+### Failure Explorer
+![Failure Explorer](docs/screenshots/failure-explorer.png)
 
 ---
 
