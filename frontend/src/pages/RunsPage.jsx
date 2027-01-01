@@ -8,34 +8,35 @@ import { IS_MOCK_MODE } from '../services/api';
 export function RunsPage() {
   const { runs, models, benchmarks, loading, error, refresh, createRun } =
     useRuns();
-  const [selectedModels, setSelectedModels] = useState(['gemini', 'llama']);
-  const [selectedBenchmarks, setSelectedBenchmarks] = useState([
-    'benchmark_001',
-    'benchmark_002',
-  ]);
+  const [selectedModels, setSelectedModels] = useState(null);
+  const [selectedBenchmarks, setSelectedBenchmarks] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  const toggleItem = (value, list, setter) => {
+  const activeModels = selectedModels ?? models.map((m) => m.id);
+  const activeBenchmarks =
+    selectedBenchmarks ?? benchmarks.slice(0, 1).map((b) => b.item_id);
+
+  const toggleItem = (value, currentList, setter) => {
     setter(
-      list.includes(value)
-        ? list.filter((item) => item !== value)
-        : [...list, value],
+      currentList.includes(value)
+        ? currentList.filter((item) => item !== value)
+        : [...currentList, value],
     );
   };
 
   const handleStartRun = async (e) => {
     e.preventDefault();
     setFormError(null);
-    if (selectedModels.length === 0 || selectedBenchmarks.length === 0) {
+    if (activeModels.length === 0 || activeBenchmarks.length === 0) {
       setFormError('Select at least one model and one benchmark question.');
       return;
     }
     setSubmitting(true);
     try {
       await createRun({
-        models: selectedModels,
-        item_ids: selectedBenchmarks,
+        models: activeModels,
+        item_ids: activeBenchmarks,
       });
     } catch (err) {
       setFormError(err.message || 'Failed to start run.');
@@ -93,9 +94,9 @@ export function RunsPage() {
                   <span className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
-                      checked={selectedModels.includes(m.id)}
+                      checked={activeModels.includes(m.id)}
                       onChange={() =>
-                        toggleItem(m.id, selectedModels, setSelectedModels)
+                        toggleItem(m.id, activeModels, setSelectedModels)
                       }
                       className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
                     />
@@ -109,7 +110,7 @@ export function RunsPage() {
 
           <div>
             <p className="mb-2 text-xs font-medium text-slate-500">
-              Benchmark Questions ({selectedBenchmarks.length} selected)
+              Benchmark Questions ({activeBenchmarks.length} selected)
             </p>
             <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
               {benchmarks.map((b) => (
@@ -119,11 +120,11 @@ export function RunsPage() {
                 >
                   <input
                     type="checkbox"
-                    checked={selectedBenchmarks.includes(b.item_id)}
+                    checked={activeBenchmarks.includes(b.item_id)}
                     onChange={() =>
                       toggleItem(
                         b.item_id,
-                        selectedBenchmarks,
+                        activeBenchmarks,
                         setSelectedBenchmarks,
                       )
                     }
