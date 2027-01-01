@@ -14,7 +14,7 @@ The platform helps users understand not only whether an AI model gives an incorr
 
 ## Core Features
 
-- AI model testing using Gemini and Llama.
+- AI model testing using Google Gemini and Qwen 3.8 27B (via Groq).
 - Curated mathematics and reasoning benchmarks.
 - Independent answer verification.
 - Adversarial prompt generation.
@@ -73,7 +73,7 @@ Analytics Dashboard
 
 ## Development Status
 
-Frontend dashboard, statistics engine, and API contracts are implemented. Live end-to-end integration and final measured results are documented once backend deployment is complete.
+Backend REST API, MongoDB seeder, Gemini/Groq adapters, deterministic SymPy verifier, failure replay, multilingual/adversarial benchmark (`data/benchmark_v1.json`), held-out verifier evaluation (`data/verifier_eval_results.json`), and frontend dashboard are all implemented on `main` (**102 automated tests passing**: 90 Python + 12 frontend, 0 lint errors). Live deployment URLs, screenshots, and full model-comparison runs are the final submission step.
 
 ## Local Setup & Reproduction
 
@@ -125,10 +125,29 @@ python -m backend.benchmark.build_set
 python -m backend.benchmark.eval_verifier
 ```
 
-### 3. Environment Variables (`frontend/.env.example`)
+Seed MongoDB and start the Flask backend (copy `.env.example` to `.env` first):
 
-- `VITE_API_BASE_URL`: Flask backend API base URL (e.g. `http://localhost:5000/api` or your Render URL)
-- `VITE_USE_MOCK`: Set to `true` for clearly labelled demonstration mock data, or `false` for live backend APIs
+**macOS / Linux:**
+
+```bash
+PYTHONPATH=.:backend python -m backend.benchmark.seed_benchmarks
+PYTHONPATH=.:backend python backend/run.py
+```
+
+**Windows (PowerShell):**
+
+```powershell
+$env:PYTHONPATH='.;backend'
+python -m backend.benchmark.seed_benchmarks
+python backend/run.py
+```
+
+### 3. Environment Variables
+
+- **Backend (`.env.example`):** `SECRET_KEY`, `MONGO_URI`, `MONGO_DB`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`
+- **Frontend (`frontend/.env.example`):**
+  - `VITE_API_BASE_URL`: Flask backend API base URL (e.g. `http://localhost:5000/api` or your Render URL)
+  - `VITE_USE_MOCK`: Set to `true` for clearly labelled demonstration mock data, or `false` for live backend APIs
 
 ### 4. Deployment
 
